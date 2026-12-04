@@ -1,0 +1,310 @@
+export interface Chapter {
+  number: number;
+  slug: string;
+  title: string;
+  subtitle: string;
+  module: string;
+  readingTime: string;
+  description: string;
+  iconName: string;
+}
+
+export const MODULES = [
+  { id: "foundations", name: "Module I: Core Protocols & Interfaces", range: "01-07" },
+  { id: "persistence", name: "Module II: Storage, Caching & Retrieval", range: "08-11" },
+  { id: "resilience", name: "Module III: Reliability, Scaling & Distributed Systems", range: "12-20" },
+  { id: "production", name: "Module IV: Production Engineering & Architecture", range: "21-27" },
+];
+
+export const CHAPTERS: Chapter[] = [
+  // Module I: Core Protocols & Interfaces
+  {
+    number: 1,
+    slug: "01-http-and-cors",
+    title: "HTTP & CORS",
+    subtitle: "Sockets, framing, semantics, and the browser security boundary",
+    module: "foundations",
+    readingTime: "18 min read",
+    description: "Deep dive into raw TCP streams, HTTP/1.1 framing, HTTP/2 multiplexing, headers, status codes, and the strict mechanics of CORS preflights.",
+    iconName: "Globe",
+  },
+  {
+    number: 2,
+    slug: "02-routing-in-backend",
+    title: "Routing in Backend",
+    subtitle: "Trie-based prefix matching, parameter extraction, and route prioritization",
+    module: "foundations",
+    readingTime: "15 min read",
+    description: "How high-performance routers (Radix trees, directed acyclic graphs) match thousands of endpoints in microseconds without linear scan overhead.",
+    iconName: "GitBranch",
+  },
+  {
+    number: 3,
+    slug: "03-serialization-and-deserialization",
+    title: "Serialization & Deserialization",
+    subtitle: "JSON, Protocol Buffers, MessagePack, and schema evolution",
+    module: "foundations",
+    readingTime: "16 min read",
+    description: "Comparing text-based payloads against binary wire formats, reflection vs codegen, memory allocation profiles, and backward/forward compatibility.",
+    iconName: "Cpu",
+  },
+  {
+    number: 4,
+    slug: "04-authentication-and-authorization",
+    title: "Authentication & Authorization",
+    subtitle: "Sessions, JWTs, OAuth2/OIDC, RBAC, and ABAC",
+    module: "foundations",
+    readingTime: "22 min read",
+    description: "Stateful cookies vs stateless tokens, cryptographic signature verification, token revocation strategies, and fine-grained permission models.",
+    iconName: "Shield",
+  },
+  {
+    number: 5,
+    slug: "05-validations-and-transformations",
+    title: "Validations & Transformations",
+    subtitle: "Defensive boundaries, schema coercion, and sanitization",
+    module: "foundations",
+    readingTime: "14 min read",
+    description: "Parsing untrusted input at the perimeter, fail-fast validation pipelines, custom validator composability, and type safety across network borders.",
+    iconName: "CheckSquare",
+  },
+  {
+    number: 6,
+    slug: "06-controllers-services-and-middlewares",
+    title: "Controllers, Services & Middlewares",
+    subtitle: "Separation of concerns, dependency injection, and onion architecture",
+    module: "foundations",
+    readingTime: "17 min read",
+    description: "Structuring clean backend code: keeping HTTP routing out of business logic, orchestrating transaction boundaries, and composing request middleware chains.",
+    iconName: "Layers",
+  },
+  {
+    number: 7,
+    slug: "07-api-design-rest",
+    title: "API Design (REST)",
+    subtitle: "Resource modeling, idempotency, pagination, and HATEOAS",
+    module: "foundations",
+    readingTime: "19 min read",
+    description: "Designing durable RESTful contracts: correct HTTP verb semantics, pagination patterns (cursor vs offset), rate limiting headers, and versioning trade-offs.",
+    iconName: "FileText",
+  },
+
+  // Module II: Storage, Caching & Retrieval
+  {
+    number: 8,
+    slug: "08-databases",
+    title: "Databases",
+    subtitle: "B-Trees, LSM-trees, ACID transactions, and isolation levels",
+    module: "persistence",
+    readingTime: "25 min read",
+    description: "Under the hood of SQL and NoSQL engines: how disk pages, buffer pools, write-ahead logs (WAL), and MVCC concurrency control operate.",
+    iconName: "Database",
+  },
+  {
+    number: 9,
+    slug: "09-caching",
+    title: "Caching",
+    subtitle: "Eviction policies, Redis patterns, cache stampedes, and consistency",
+    module: "persistence",
+    readingTime: "18 min read",
+    description: "Write-through vs cache-aside, LRU/LFU eviction internals, dogpile prevention with probabilistic early expiration, and distributed locking.",
+    iconName: "Zap",
+  },
+  {
+    number: 10,
+    slug: "10-task-queues-and-background-jobs",
+    title: "Task Queues & Background Jobs",
+    subtitle: "Asynchronous processing, retries, exponential backoff, and DLQs",
+    module: "persistence",
+    readingTime: "16 min read",
+    description: "Decoupling synchronous request cycles from heavy background work using Redis/Celery/BullMQ, idempotent job design, and dead-letter queues.",
+    iconName: "Clock",
+  },
+  {
+    number: 11,
+    slug: "11-full-text-search-elasticsearch",
+    title: "Full-Text Search (Elasticsearch)",
+    subtitle: "Inverted indices, TF-IDF/BM25 scoring, tokenization, and analysis",
+    module: "persistence",
+    readingTime: "20 min read",
+    description: "How search engines index millions of documents instantly: posting lists, term frequency, vector space models, and distributed query execution.",
+    iconName: "Search",
+  },
+
+  // Module III: Reliability, Scaling & Distributed Systems
+  {
+    number: 12,
+    slug: "12-error-handling-and-fault-tolerance",
+    title: "Error Handling & Fault Tolerance",
+    subtitle: "Circuit breakers, bulkheads, retries, and graceful degradation",
+    module: "resilience",
+    readingTime: "17 min read",
+    description: "Defending against cascading failures in distributed backends: bulkhead isolation, circuit breaker state machines, and structured error envelopes.",
+    iconName: "AlertTriangle",
+  },
+  {
+    number: 13,
+    slug: "13-grpc-and-inter-service-communication",
+    title: "gRPC & Inter-Service Communication",
+    subtitle: "HTTP/2 multiplexing, protobuf contracts, and streamingRPCs",
+    module: "resilience",
+    readingTime: "19 min read",
+    description: "High-performance internal service mesh communication: bi-directional streaming, strict schema contracts, deadlines, and load balancing across microservices.",
+    iconName: "Radio",
+  },
+  {
+    number: 14,
+    slug: "14-configuration-management",
+    title: "Configuration Management",
+    subtitle: "Environment variables, feature flags, hot-reload, and secrets",
+    module: "resilience",
+    readingTime: "13 min read",
+    description: "Managing configuration safely across environments: precedence hierarchies, encrypted secret vaults, dynamic feature flags, and zero-downtime reloads.",
+    iconName: "Settings",
+  },
+  {
+    number: 15,
+    slug: "15-logging-and-observability",
+    title: "Logging & Observability",
+    subtitle: "Structured logs, Prometheus metrics, distributed tracing, and OpenTelemetry",
+    module: "resilience",
+    readingTime: "21 min read",
+    description: "The three pillars of observability: correlation IDs, span propagation across RPC boundaries, high-cardinality metrics, and log aggregation pipelines.",
+    iconName: "Activity",
+  },
+  {
+    number: 16,
+    slug: "16-graceful-shutdown",
+    title: "Graceful Shutdown",
+    subtitle: "Signal trapping, connection draining, and zero-downtime deploys",
+    module: "resilience",
+    readingTime: "12 min read",
+    description: "Preventing dropped requests during rolling deploys: trapping SIGTERM, stopping ingress listeners, finishing in-flight transactions, and closing database pools.",
+    iconName: "Power",
+  },
+  {
+    number: 17,
+    slug: "17-backend-security",
+    title: "Backend Security",
+    subtitle: "OWASP Top 10, SQL injection, SSRF, rate limiting, and cryptography",
+    module: "resilience",
+    readingTime: "24 min read",
+    description: "Hardening backend systems against common attack vectors: parameterized queries, SSRF prevention proxies, HMAC signatures, and timing attack defenses.",
+    iconName: "Lock",
+  },
+  {
+    number: 18,
+    slug: "18-scaling-and-performance-part-1",
+    title: "Scaling & Performance (Part 1)",
+    subtitle: "Load balancing algorithms, horizontal scaling, and connection pooling",
+    module: "resilience",
+    readingTime: "18 min read",
+    description: "Distributed load distribution: round-robin, least connections, consistent hashing, proxy architectures (Nginx/Envoy), and database connection pool tuning.",
+    iconName: "TrendingUp",
+  },
+  {
+    number: 19,
+    slug: "19-scaling-and-performance-part-2",
+    title: "Scaling & Performance (Part 2)",
+    subtitle: "Database sharding, read replicas, partitioning, and CDN caching",
+    module: "resilience",
+    readingTime: "20 min read",
+    description: "Scaling data tiers beyond single servers: horizontal sharding strategies, range vs hash partitioning, read replica lag, and static asset CDN offloading.",
+    iconName: "Server",
+  },
+  {
+    number: 20,
+    slug: "20-concurrency-and-parallelism",
+    title: "Concurrency & Parallelism",
+    subtitle: "Goroutines, async/await, worker pools, mutexes, and deadlocks",
+    module: "resilience",
+    readingTime: "22 min read",
+    description: "Mastering concurrent execution: thread pools vs green threads, CSP vs actor models, mutex contention, race conditions, and non-blocking I/O event loops.",
+    iconName: "Share2",
+  },
+
+  // Module IV: Production Engineering & Architecture
+  {
+    number: 21,
+    slug: "21-docker-k8s-and-ci-cd",
+    title: "Docker, K8s & CI/CD",
+    subtitle: "Containerization, cgroups, Kubernetes pods/services, and automated pipelines",
+    module: "production",
+    readingTime: "23 min read",
+    description: "Packaging and orchestrating microservices: Linux cgroups & namespaces, Docker multi-stage builds, Kubernetes deployments/probes, and GitOps CI/CD pipelines.",
+    iconName: "Box",
+  },
+  {
+    number: 22,
+    slug: "22-automated-testing",
+    title: "Automated Testing",
+    subtitle: "Unit, integration, contract testing, fuzzing, and testcontainers",
+    module: "production",
+    readingTime: "17 min read",
+    description: "Building robust test suites: test pyramid, mocking vs real integration containers (Testcontainers), API contract testing (Pact), and property-based fuzzing.",
+    iconName: "CheckCircle",
+  },
+  {
+    number: 23,
+    slug: "23-message-brokers-and-kafka",
+    title: "Message Brokers & Kafka",
+    subtitle: "Event-driven architecture, partitions, consumer groups, and offset management",
+    module: "production",
+    readingTime: "25 min read",
+    description: "Deep dive into Apache Kafka: immutable commit logs, broker replication, partition assignment strategies, consumer rebalancing, and exactly-once semantics.",
+    iconName: "Layers",
+  },
+  {
+    number: 24,
+    slug: "24-websockets-and-real-time",
+    title: "WebSockets & Real-Time",
+    subtitle: "Persistent connections, heartbeat protocols, and pub/sub backplanes",
+    module: "production",
+    readingTime: "19 min read",
+    description: "Building bidirectional real-time systems: HTTP upgrade handshakes, frame framing, connection state management, Redis pub/sub scaling across multiple server instances.",
+    iconName: "Radio",
+  },
+  {
+    number: 25,
+    slug: "25-openapi-and-docs",
+    title: "OpenAPI & Docs",
+    subtitle: "Specification-driven development, code generation, and interactive portals",
+    module: "production",
+    readingTime: "14 min read",
+    description: "API contracts as source of truth: OpenAPI 3.1 specification, automated SDK code generation, contract validation middleware, and interactive developer documentation.",
+    iconName: "BookOpen",
+  },
+  {
+    number: 26,
+    slug: "26-ai-agents-and-loop-engineering",
+    title: "AI Agents & Loop Engineering",
+    subtitle: "LLM tool use, prompt chaining, ReAct loops, and agent backends",
+    module: "production",
+    readingTime: "21 min read",
+    description: "Engineering robust backend systems for LLM applications: agentic tool-use loops, conversation state management, streaming SSE responses, rate limiting, and cost guardrails.",
+    iconName: "Cpu",
+  },
+  {
+    number: 27,
+    slug: "27-url-shortener-system-design",
+    title: "URL Shortener System Design",
+    subtitle: "End-to-end synthesis: hashing, database selection, caching, and scaling",
+    module: "production",
+    readingTime: "26 min read (Capstone)",
+    description: "Capstone system design synthesis: capacity estimation, Base62 encoding vs cryptographic hashing, distributed counter generation, cache tiering, and high-availability architecture.",
+    iconName: "Compass",
+  },
+];
+
+export function getChapterBySlug(slug: string): Chapter | undefined {
+  return CHAPTERS.find((c) => c.slug === slug);
+}
+
+export function getAdjacentChapters(slug: string) {
+  const index = CHAPTERS.findIndex((c) => c.slug === slug);
+  if (index === -1) return { prev: undefined, next: undefined };
+  return {
+    prev: index > 0 ? CHAPTERS[index - 1] : undefined,
+    next: index < CHAPTERS.length - 1 ? CHAPTERS[index + 1] : undefined,
+  };
+}
