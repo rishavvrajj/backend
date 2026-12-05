@@ -170,36 +170,44 @@ def ping(request: Request):
                 </>
               ) : (
                 <>
-                  <h2 id="overview" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
-                    1. Overview: {chapter.title}
-                  </h2>
-                  <p>
-                    {chapter.description}
-                  </p>
-
-                  <Callout type="note" title="First-Principles Perspective">
-                    Mastering the underlying mechanics of {chapter.title.toLowerCase()} allows you to reason about failure modes, scale throughput, and bypass unnecessary framework overhead.
+                  <Callout type="note" title="Abstract">
+                    {chapter.abstract}
                   </Callout>
 
-                  <h2 id="mechanics" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
-                    2. Underlying Architecture & Mechanics
+                  <h2 id="why-it-exists" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
+                    1. Why It Exists
                   </h2>
                   <p>
-                    In production environments, {chapter.title.toLowerCase()} operates under strict latency, durability, and concurrency constraints. We analyze the exact memory layouts, network protocols, and execution models involved.
+                    {chapter.whyItExists}
                   </p>
 
-                  <CodeBlock
-                    language="go"
-                    filename="example.go"
-                    code={`// Example implementation for ${chapter.title}
-package main
+                  <h2 id="key-concepts" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
+                    2. Key Concepts & Mechanics
+                  </h2>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    {chapter.keyConcepts.map((concept, idx) => (
+                      <li key={idx} className="leading-relaxed">
+                        {concept}
+                      </li>
+                    ))}
+                  </ul>
 
-import "fmt"
+                  {chapter.codeSnippet && (
+                    <>
+                      <h2 id="implementation" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
+                        3. Worked Implementation ({chapter.languages.join(" · ")})
+                      </h2>
+                      <CodeBlock
+                        language={chapter.codeSnippet.language}
+                        filename={chapter.codeSnippet.filename}
+                        code={chapter.codeSnippet.code}
+                      />
+                    </>
+                  )}
 
-func main() {
-    fmt.Println("Exploring ${chapter.title} from first principles...")
-}`}
-                  />
+                  <Callout type="tip" title="Production Guidance">
+                    {chapter.description}
+                  </Callout>
                 </>
               )}
             </article>
@@ -234,8 +242,7 @@ func main() {
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <div className="text-left hidden sm:block">
-                    <span className="block text-[10px] text-foreground/50 font-mono">Previous</span>
-                    <span className="font-medium truncate max-w-35 block">{prev.title}</span>
+                    <span className="block text-sm text-foreground/50 font-mono">Previous</span>
                   </div>
                 </Link>
               ) : (
@@ -248,8 +255,7 @@ func main() {
                   className="flex items-center gap-2 text-primary text-xs font-medium transition-colors"
                 >
                   <div className="text-right hidden sm:block">
-                    <span className="block text-[10px] text-foreground/50 font-mono">Next</span>
-                    <span className="font-medium truncate max-w-35 block">{next.title}</span>
+                    <span className="block text-sm text-foreground/50 font-mono">Next</span>
                   </div>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
