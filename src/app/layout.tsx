@@ -8,9 +8,14 @@ const inter = Inter({
   weight: ["300", "400", "500", "600", "700"],
 });
 
+const siteName = "Backend from First Principles";
+const description = "A 27-chapter illustrated handbook on the machinery beneath backend engineering.";
+
 export const metadata: Metadata = {
-  title: "Backend from First Principles",
-  description: "A 27-chapter reference manual exploring the machinery beneath backend engineering.",
+  title: { default: siteName, template: `%s | ${siteName}` },
+  description,
+  openGraph: { type: "website", title: siteName, description, images: [{ url: "/OG.png", width: 1200, height: 630, alt: siteName }] },
+  twitter: { card: "summary_large_image", title: siteName, description, images: [{ url: "/OG.png", width: 1200, height: 630, alt: siteName }] },
   icons: {
     icon: [
       {

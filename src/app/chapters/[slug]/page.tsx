@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { TableOfContents } from "@/components/TableOfContents";
@@ -17,6 +18,28 @@ export async function generateStaticParams() {
   return CHAPTERS.map((c) => ({
     slug: c.slug,
   }));
+}
+
+export async function generateMetadata({
+  params,
+}: ChapterPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const chapter = getChapterBySlug(slug);
+
+  if (!chapter) {
+    return {};
+  }
+
+  const title = `Chapter ${String(chapter.number).padStart(2, "0")}: ${chapter.title}`;
+  const description = chapter.description;
+  const images = [{ url: "/OG.png", width: 1200, height: 630, alt: title }];
+
+  return {
+    title,
+    description,
+    openGraph: { type: "article", title, description, images },
+    twitter: { card: "summary_large_image", title, description, images },
+  };
 }
 
 export default async function ChapterPage({ params }: ChapterPageProps) {
@@ -458,63 +481,87 @@ async def stream():
               ) : chapter.number === 2 ? (
                 <>
                   <div className="space-y-2 mb-6">
-                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 02</span>
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 02 / Foundations</span>
                     <h2 id="what-routing-is" className="text-3xl font-serif font-bold text-foreground">
-                      Routing in Backend: The Where of Every Request
+                      Routing: The Where of Every Request
                     </h2>
                   </div>
                   <p>
-                    HTTP methods describe the <strong>what</strong> of a request—your intent. Routing describes the <strong>where</strong>: which resource on the server your intent is aimed at. Routing is mapping URL paths (plus the HTTP method) to server-side logic: a handler that performs business logic, database operations, and returns a response.
+                    HTTP methods describe the <strong>what</strong> of a request—your intent. Routing describes the <strong>where</strong>: which resource on the server your intent is aimed at. This manual covers routing end to end: static and dynamic routes, path and query parameters, nesting, versioning, catch-alls, and a worked object-oriented router implementation.
                   </p>
 
-                  <h3 id="method--path---handler" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
-                    Method + Path → Handler (The Unique Key)
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">CORE ROUTING DEFINITIONS</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-foreground/80">
+                      <div><strong>Intent / Action:</strong> what the request wants to do (HTTP method: GET, POST, etc.)</div>
+                      <div><strong>Resource:</strong> the "thing" acted on (noun like <code>books</code> or <code>users</code>)</div>
+                      <div><strong>Route Path:</strong> the address saying where on the server (e.g. <code>/api/books</code>)</div>
+                      <div><strong>Handler:</strong> the set of instructions run when a route matches</div>
+                    </div>
+                  </div>
+
+                  <h3 id="method-path-handler" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. Method + Path → Handler (The Unique Key)
                   </h3>
                   <p>
                     The server takes the method and route and treats them together as a unique key that maps to one handler. For example, <code>GET /api/books</code> fetches books while <code>POST /api/books</code> creates one. Same path + different method = different destination.
                   </p>
 
-                  <h3 id="static-vs-dynamic-routes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
-                    Static Routes & Dynamic Path Parameters
+                  <h3 id="static-routes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Static Routes
                   </h3>
                   <p>
-                    A <strong>static route</strong> is a fixed path string with no variable parameters (e.g., <code>/api/books</code>). A <strong>dynamic route</strong> uses the colon convention (<code>:id</code>) to capture variable segments, binding them to parameters the handler reads (e.g., <code>/api/users/:id</code>).
+                    A <strong>static route</strong> is a fixed path string with no variable parameters (e.g., <code>/api/books</code>). Matching a static route is a direct literal string comparison.
+                  </p>
+
+                  <h3 id="dynamic-routes-path-parameters" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Dynamic Routes & Path Parameters
+                  </h3>
+                  <p>
+                    A <strong>dynamic route</strong> uses the colon convention (<code>:id</code>) to capture variable segments within the path (e.g., <code>/api/users/:id</code>). Everything in a path arrives as a string, which the handler casts as needed.
                   </p>
 
                   <h3 id="query-parameters" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
-                    Query Parameters & Pagination
+                    4. Query Parameters & Pagination
                   </h3>
                   <p>
-                    Query parameters (attached after a <code>?</code> and joined by <code>&</code>) provide metadata for filtering, sorting, and pagination (e.g., <code>/api/books?page=2&limit=20</code>). Since <code>GET</code> requests carry no body by convention, query parameters are how they send extra configuration instructions.
+                    Query parameters (attached after <code>?</code> and joined by <code>&</code>) provide metadata for filtering, sorting, and pagination (e.g., <code>/api/books?page=2&limit=20</code>). Since <code>GET</code> requests carry no body by convention, query parameters are how they ship extra configuration instructions.
                   </p>
 
                   <div className="my-4 p-4 rounded-xl bg-card border border-border shadow-sm text-sm space-y-2">
                     <div className="font-semibold text-primary">Path vs Query Parameters Rule of Thumb</div>
                     <ul className="list-disc pl-5 space-y-1 text-foreground/80">
                       <li><strong>Path Parameter:</strong> Identifies <em>which</em> resource (part of the route, semantic). E.g., user ID <code>123</code>.</li>
-                      <li><strong>Query Parameter:</strong> Shapes <em>how</em> it is returned (metadata, after query mark). E.g., sorting, filtering, or pagination.</li>
+                      <li><strong>Query Parameter:</strong> Shapes <em>how</em> it is returned (metadata, after query mark). E.g., sorting, filtering, pagination.</li>
                     </ul>
                   </div>
 
                   <h3 id="nested-routes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
-                    Nested Routes & Semantic Hierarchy
+                    5. Nested Routes & Semantic Hierarchy
                   </h3>
                   <p>
-                    REST-style APIs nest resources to express ownership and relationships: <code>/api/users/123/posts/456</code> moves from the users collection, to user 123, to their posts collection, to post 456.
+                    REST-style APIs nest resources to express ownership and relationships: <code>/api/users/123/posts/456</code> moves from the users collection, to user 123, to their posts collection, to post 456. Each level narrows the meaning and maps to its own handler.
+                  </p>
+
+                  <h3 id="routing-lifecycle" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    6. The Routing Lifecycle
+                  </h3>
+                  <p>
+                    A request travels through six beats: <strong>Arrive</strong> → <strong>Read</strong> (split path/query) → <strong>Match</strong> (method + route key) → <strong>Extract</strong> (parameters) → <strong>Handler</strong> (business logic / DB) → <strong>Respond</strong>.
                   </p>
 
                   <h3 id="versioning-deprecation-and-catch-alls" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
-                    Versioning, Deprecation & Catch-All Routes
+                    7. Versioning, Deprecation & Catch-All Routes
                   </h3>
                   <p>
-                    API evolution is handled via route versioning (<code>/api/v1/products</code> vs <code>/api/v2/products</code>) alongside deprecation migration windows. A catch-all route (<code>/*</code>) registered at the very end catches unmatched paths to return a clean <code>404 Not Found</code> response.
+                    API evolution is handled via route versioning (<code>/api/v1/products</code> vs <code>/api/v2/products</code>) alongside deprecation migration windows. A catch-all route (<code>/*</code>) registered at the very end catches unmatched paths to return a clean <code>404 Not Found</code> response instead of a null response.
                   </p>
 
-                  <h3 id="building-a-router-worked-implementation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
-                    Building a Router (Worked Python Implementation)
+                  <h3 id="building-a-router" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    8. Building a Router (Worked Python Implementation)
                   </h3>
                   <p>
-                    Below is a clean object-oriented router implementing handler contracts, request/response objects, method + path dispatch tables, and parameter extraction:
+                    Below is a clean object-oriented router demonstrating abstraction, inheritance, polymorphism, and encapsulation across request dispatching and parameter extraction:
                   </p>
 
                   <CodeBlock
@@ -524,6 +571,9 @@ async def stream():
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit, parse_qs
 
+# ABSTRACTION: Handler is an Abstract Base Class. @abstractmethod
+# forces every subclass to define handle(). You cannot create a
+# Handler directly, it is a pure contract.
 class Handler(ABC):
     @abstractmethod
     def handle(self, req: "Request") -> "Response": ...
@@ -532,18 +582,22 @@ class Handler(ABC):
 class Request:
     method: str
     path: str
-    params: dict = field(default_factory=dict)
-    query: dict = field(default_factory=dict)
+    params: dict = field(default_factory=dict)  # path params (:id)
+    query: dict = field(default_factory=dict)   # query params (?page=2)
 
 @dataclass
 class Response:
     status: int
     body: str
 
+# INHERITANCE: BaseHandler is a concrete parent holding shared
+# behaviour (logging). Subclasses inherit and reuse _log().
 class BaseHandler(Handler):
     def __init__(self, name): self._name = name
     def _log(self, req): print(f"[{self._name}] {req.method} {req.path}")
 
+# POLYMORPHISM: each subclass OVERRIDES handle() differently, yet
+# the router calls them all identically, handler.handle(req).
 class GetUser(BaseHandler):
     def handle(self, req):
         self._log(req)
@@ -555,6 +609,9 @@ class ListBooks(BaseHandler):
         page = req.query.get("page", ["1"])[0]
         return Response(200, f"books page {page}")
 
+# ENCAPSULATION: self.__routes is name-mangled to _Router__routes,
+# so it is effectively private. The public surface is register()
+# and dispatch(); the table stays hidden.
 class Router:
     def __init__(self):
         self.__routes: dict[tuple[str, str], Handler] = {}
@@ -592,8 +649,213 @@ if __name__ == "__main__":
     print(r.dispatch("GET", "/api/books?page=2").body) # books page 2`}
                   />
 
+                  <h3 id="routing-glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Routing Glossary
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Term</th>
+                          <th className="p-2.5 border border-border">Meaning</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Routing</td><td className="p-2.5 border border-border">Mapping a URL path (+ HTTP method) to a server-side handler / logic.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Intent / Action</td><td className="p-2.5 border border-border">What the request wants to do, fetch, add, update, delete (the HTTP method).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Route Path</td><td className="p-2.5 border border-border">The address part saying where on the server, e.g. <code>/api/books</code>.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Handler</td><td className="p-2.5 border border-border">The instructions that run when a route matches; runs the business logic.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Static Route</td><td className="p-2.5 border border-border">Fixed, constant path with no variable parameters.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Dynamic Route</td><td className="p-2.5 border border-border">Route with a variable parameter in the path (e.g. <code>:id</code>).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Query Parameter</td><td className="p-2.5 border border-border">A key=value pair after <code>?</code>; metadata for filter/sort/paginate/search.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Nested Route</td><td className="p-2.5 border border-border">Hierarchy of segments expressing ownership (e.g. <code>/users/123/posts/456</code>).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Versioning</td><td className="p-2.5 border border-border">Putting <code>/v1/</code>, <code>/v2/</code> in the route to evolve an API safely.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Catch-all Route</td><td className="p-2.5 border border-border">Last-resort <code>/*</code> route returning a friendly "route not found".</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
                   <Callout type="tip" title="Routing Summary">
-                    A request bundles method (what) and route (where). The server joins them into a unique key, matches static routes first, dynamic next, catch-all last, extracts path and query params, and dispatches to the handler.
+                    A request bundles a method (the what) and a route (the where). The server joins them into a unique key, matches static routes first, dynamic next, catch-all last, extracts path and query params, and dispatches to the matched handler.
+                  </Callout>
+                </>
+              ) : chapter.number === 3 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 03 / Foundations</span>
+                    <h2 id="serialization-the-shared-language-of-machines" className="text-3xl font-serif font-bold text-foreground">
+                      Serialization: The Shared Language of Machines
+                    </h2>
+                  </div>
+                  <p>
+                    A JavaScript client and a Rust/Go server have nothing in common at the level of data types. Serialization is how they talk anyway: both convert their native data to and from one agreed format for the trip across the network. This manual covers the language barrier, the common standard, text vs binary formats, JSON in depth, the OSI mental model, the end-to-end workflow, and an object-oriented Python implementation.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">CORE SERIALIZATION DEFINITIONS</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-foreground/80">
+                      <div><strong>Serialization:</strong> converting native data (object/struct) into a common standard format</div>
+                      <div><strong>Deserialization:</strong> parsing the common format back into native data types</div>
+                      <div><strong>Language-Agnostic:</strong> works regardless of which programming language each side uses</div>
+                      <div><strong>Domain-Agnostic:</strong> works regardless of the environment / technology stack</div>
+                    </div>
+                  </div>
+
+                  <h3 id="the-language-barrier" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. The Language Barrier
+                  </h3>
+                  <p>
+                    A JavaScript frontend (loose, dynamic types) communicating with a Rust or Go backend (strict, compiled types) cannot natively understand each other's in-memory data structures. They need a universal language for the trip across the network.
+                  </p>
+
+                  <h3 id="serialize--deserialize" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Serialize & Deserialize
+                  </h3>
+                  <p>
+                    <strong>Serialization</strong> converts native objects or structs into a common format (like JSON text) before transmission. <strong>Deserialization</strong> takes that format on the receiving end and parses it back into the target machine's native data structures.
+                  </p>
+
+                  <h3 id="agreeing-on-a-common-standard" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Agreeing on a Common Standard
+                  </h3>
+                  <p>
+                    A format/standard is simply an agreed set of rules describing how data must be written. With both sides promising to send and receive data shaped like the agreed standard, cross-language communication becomes seamless.
+                  </p>
+
+                  <h3 id="text-based-vs-binary-formats" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Text-Based vs Binary Formats
+                  </h3>
+                  <p>
+                    Serialization standards fall into two primary families:
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Text-Based Formats:</strong> Human-readable (JSON, YAML, XML). You can open the payload and read it directly.</li>
+                    <li><strong>Binary Formats:</strong> Compiled into raw binary for compact, highly efficient transmission (Protocol Buffers, Avro). Not meant to be read by eye.</li>
+                  </ul>
+
+                  <h3 id="json-the-industry-standard" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    5. JSON: The Industry Standard
+                  </h3>
+                  <p>
+                    For traditional HTTP REST APIs, <strong>JSON</strong> (JavaScript Object Notation) is the default choice (~80% of communication). It is human-readable and maps cleanly onto fundamental data types across all programming languages.
+                  </p>
+
+                  <h3 id="json-syntax-rules" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    6. JSON Syntax Rules
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li>Starts with <code>{`{`}</code> and ends with <code>{`}`}</code>.</li>
+                    <li>Keys must be strings wrapped in <strong>double quotes</strong> (e.g. <code>"name":</code>).</li>
+                    <li>Values are limited to fundamental types: string, number, boolean, array, or another nested object.</li>
+                    <li>Nested objects follow the exact same rules recursively.</li>
+                  </ul>
+
+                  <h3 id="the-osi-mental-model" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    7. The OSI Mental Model
+                  </h3>
+                  <p>
+                    As a backend engineer, you live almost entirely at the <strong>application layer</strong> (handling JSON). Below your code, the network stack transforms JSON into data frames, IP packets, and finally physical bits (0s and 1s) sent as electrical or optical signals across the wire, before reassembling it back into identical JSON on the receiving end.
+                  </p>
+
+                  <h3 id="the-end-to-end-workflow" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    8. The End-to-End Workflow
+                  </h3>
+                  <p>
+                    The complete round-trip involves four conversions per request/response cycle: Client gathers input → serializes to JSON → transmits over network → Server deserializes JSON to native struct → executes business logic → serializes response to JSON → transmits back → Client deserializes JSON to update UI.
+                  </p>
+
+                  <h3 id="serialization-in-code" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    9. Serialization in Code (Worked Python Implementation)
+                  </h3>
+                  <p>
+                    Below is a clean object-oriented Python implementation demonstrating Abstraction (Abstract Base Class contract), Inheritance, Polymorphism, and Encapsulation (keeping secrets like passwords off the wire):
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="serialize.py"
+                    code={`import json
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, asdict, field
+
+# ABSTRACTION: Serializer is an Abstract Base Class. The
+# @abstractmethod forces subclasses to implement both directions.
+class Serializer(ABC):
+    @abstractmethod
+    def serialize(self, obj) -> str: ...
+    @abstractmethod
+    def deserialize(self, data: str): ...
+
+# INHERITANCE + POLYMORPHISM: JSONSerializer IS-A Serializer and
+# overrides both methods.
+class JSONSerializer(Serializer):
+    def serialize(self, obj) -> str:
+        return json.dumps(obj)
+    def deserialize(self, data: str):
+        return json.loads(data)
+
+@dataclass
+class BaseModel:
+    id: int = 0
+
+@dataclass
+class Address:
+    country: str
+    phone: int
+
+# ENCAPSULATION: __password is private, and to_dict() keeps
+# the secret out of the serialized output.
+@dataclass
+class User(BaseModel):
+    name: str = ""
+    active: bool = True
+    address: Address | None = None
+    __password: str = ""
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d.pop("_User__password", None)
+        return d
+
+if __name__ == "__main__":
+    codec: Serializer = JSONSerializer()
+    user = User(id=1, name="Ada", address=Address("India", 123456))
+
+    payload = codec.serialize(user.to_dict())
+    print(payload)
+    # {"id": 1, "name": "Ada", "active": true, "address": {"country": "India", "phone": 123456}}
+
+    incoming = '{"name": "Lin", "address": {"country": "IN", "phone": 42}}'
+    data = codec.deserialize(incoming)
+    print(data["name"], data["address"]["country"])  # Lin IN`}
+                  />
+
+                  <h3 id="serialization-glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Serialization Glossary
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Term</th>
+                          <th className="p-2.5 border border-border">Meaning</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Serialization</td><td className="p-2.5 border border-border">Converting native data (object/struct) into a common standard format to send or store.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Deserialization</td><td className="p-2.5 border border-border">The reverse, parsing the common format back into native data types.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Language-Agnostic</td><td className="p-2.5 border border-border">Works regardless of which programming language each side uses.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Domain-Agnostic</td><td className="p-2.5 border border-border">Works regardless of the environment / technology stack on each side.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Text-Based Format</td><td className="p-2.5 border border-border">Human-readable serialization (JSON, YAML, XML).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Binary Format</td><td className="p-2.5 border border-border">Compact, efficient, non-readable serialization (Protobuf, Avro).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">JSON</td><td className="p-2.5 border border-border">JavaScript Object Notation; the ~80% choice for HTTP REST.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Application Layer</td><td className="p-2.5 border border-border">The top OSI layer where backend engineers work with JSON.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Serialization Summary">
+                    Two machines with incompatible native data types agree on a common format (JSON). Each serializes its data into that format before sending and deserializes it back after receiving, making communication language- and domain-agnostic.
                   </Callout>
                 </>
               ) : (
