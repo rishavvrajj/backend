@@ -8,7 +8,7 @@ import { CodeBlock } from "@/components/CodeBlock";
 import { HttpRequestDiagram } from "@/components/diagrams/HttpRequestDiagram";
 import { CHAPTERS, getChapterBySlug, getAdjacentChapters } from "@/lib/chapters";
 import { ChapterBody } from "@/components/chapters/ChapterBody";
-import { ArrowLeft, ArrowRight, ChevronRight, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 
 interface ChapterPageProps {
   params: Promise<{ slug: string }>;
@@ -856,6 +856,932 @@ if __name__ == "__main__":
 
                   <Callout type="tip" title="Serialization Summary">
                     Two machines with incompatible native data types agree on a common format (JSON). Each serializes its data into that format before sending and deserializes it back after receiving, making communication language- and domain-agnostic.
+                  </Callout>
+                </>
+              ) : chapter.number === 4 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 04 / Foundations & Security</span>
+                    <h2 id="authentication-and-authorization" className="text-3xl font-serif font-bold text-foreground">
+                      Authentication & Authorization: Who Are You & What Can You Do?
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of the two ideas every backend touches every single day: authentication (who are you?) and authorization (what can you do?). From wax seals and shared secrets to sessions, JWTs, cookies, OAuth 2.0, OpenID Connect, and RBAC.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">CORE AUTH DEFINITIONS</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-foreground/80">
+                      <div><strong>Authentication (AuthN):</strong> assigns an identity to a subject; answers "who are you?"</div>
+                      <div><strong>Authorization (AuthZ):</strong> checks permissions and capabilities; answers "what can you do?"</div>
+                    </div>
+                  </div>
+
+                  <h3 id="two-sentence-summary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. The Two-Sentence Summary
+                  </h3>
+                  <p>
+                    Authentication establishes identity first (login, signup, credentials verification); authorization decides what that established identity is allowed to do second (roles, scopes, permissions). Identity precedes permission.
+                  </p>
+
+                  <h3 id="history-of-authentication" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. A History of Authentication
+                  </h3>
+                  <p>
+                    Authentication evolved across eras:
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Pre-industrial:</strong> Intrinsic trust and personal recognition (village elders, handshakes).</li>
+                    <li><strong>Medieval Period:</strong> Wax seals ("something you have") as early authentication tokens.</li>
+                    <li><strong>Industrial Revolution:</strong> Telegraph passphrases and shared secrets ("something you know").</li>
+                    <li><strong>Mainframes (1961):</strong> CTSS multi-user passwords stored in plaintext, triggering the genesis of password hashing.</li>
+                    <li><strong>1970s:</strong> Asymmetric cryptography (Diffie-Hellman) and PKI.</li>
+                    <li><strong>1990s:</strong> Multi-Factor Authentication (knowledge, possession, inherence) and biometrics.</li>
+                    <li><strong>21st Century:</strong> Cloud architectures, OAuth, JWTs, and passwordless WebAuthn.</li>
+                  </ul>
+
+                  <h3 id="three-core-components" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. The Three Core Components
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Session:</strong> Temporary server-side context giving stateful memory to HTTP.</li>
+                    <li><strong>JWT (JSON Web Token):</strong> Self-contained, signed token carrying claims without stored state.</li>
+                    <li><strong>Cookie:</strong> Server-set browser-side storage automatically attached to subsequent requests.</li>
+                  </ul>
+
+                  <hr className="my-8 border-border" />
+
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part II / Building Blocks</span>
+                    <h2 id="sessions-jwts-and-cookies" className="text-3xl font-serif font-bold text-foreground">
+                      Sessions, JWTs, Cookies & Secure Password Storage
+                    </h2>
+                  </div>
+                  <p>
+                    HTTP is stateless by design. To maintain continuity, we use stateful server sessions (backed by Redis or DBs) or stateless cryptographically signed JSON Web Tokens. Passwords must never be stored in plaintext; instead, use memory-hard password-hashing functions like <strong>Argon2id</strong> with per-password salts and site-wide peppers.
+                  </p>
+
+                  <h3 id="json-web-tokens" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    JSON Web Tokens (JWT) Anatomy
+                  </h3>
+                  <p>
+                    A JWT consists of three Base64URL-encoded parts joined by dots: <code>header.payload.signature</code>. The signature guarantees tamper-resistance, while claims in the payload carry user identity and roles.
+                  </p>
+
+                  <h3 id="cookies-and-csrf" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Cookies & CSRF Defense
+                  </h3>
+                  <p>
+                    Cookies provide automatic request attachment. To prevent Cross-Site Request Forgery (CSRF) and token theft, cookies must be configured with <code>HttpOnly</code>, <code>Secure</code>, and strict <code>SameSite</code> attributes.
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="auth_session.py"
+                    code={`import json, secrets
+import bcrypt
+import redis
+from flask import Flask, request, make_response
+
+app = Flask(__name__)
+rdb = redis.Redis(host="localhost", port=6379)
+TTL = 15 * 60  # 15 minutes
+
+def hash_password(pw: str) -> bytes:
+    return bcrypt.hashpw(pw.encode(), bcrypt.gensalt())
+
+def check_password(hash_: bytes, pw: str) -> bool:
+    return bcrypt.checkpw(pw.encode(), hash_)
+
+@app.post("/login")
+def login():
+    body = request.get_json()
+    user = {"id": "u_42", "role": "admin"}
+    sid = secrets.token_hex(32)
+
+    rdb.setex(f"sess:{sid}", TTL, json.dumps(user))
+    resp = make_response({"ok": True})
+    resp.set_cookie(
+        "sid", sid,
+        httponly=True,
+        secure=True,
+        samesite="Lax",
+        max_age=TTL,
+        path="/",
+    )
+    return resp`}
+                  />
+
+                  <hr className="my-8 border-border" />
+
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part III & IV / OAuth, OIDC & API Keys</span>
+                    <h2 id="oauth-oidc-and-api-keys" className="text-3xl font-serif font-bold text-foreground">
+                      OAuth 2.0, OpenID Connect & Machine-to-Machine API Keys
+                    </h2>
+                  </div>
+                  <p>
+                    API keys provide secure machine-to-machine authentication without UI login forms. For delegated third-party access, <strong>OAuth 2.0</strong> uses scoped bearer tokens (with PKCE for public clients), while <strong>OpenID Connect (OIDC)</strong> adds standardized identity tokens (JWTs) on top of OAuth to power "Sign in with..." flows.
+                  </p>
+
+                  <hr className="my-8 border-border" />
+
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part V / Authorization & Hardening</span>
+                    <h2 id="rbac-abac-and-hardening" className="text-3xl font-serif font-bold text-foreground">
+                      RBAC, ABAC, Error Hygiene & Timing Attack Defenses
+                    </h2>
+                  </div>
+                  <p>
+                    Authorization ensures authenticated identities only access permitted resources using models like Role-Based Access Control (RBAC) or Attribute-Based Access Control (ABAC). Security hardening requires generic authentication error messages (preventing user enumeration) and constant-time comparison with equalized response delays to defeat timing attacks.
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="rbac_middleware.py"
+                    code={`from functools import wraps
+from flask import g, jsonify
+
+def require_role(*roles):
+    allowed = set(roles)
+    def deco(view):
+        @wraps(view)
+        def wrapper(*args, **kwargs):
+            if g.user.get("role") not in allowed:
+                return jsonify(error="forbidden"), 403
+            return view(*args, **kwargs)
+        return wrapper
+    return deco
+
+@app.get("/admin/deadzone")
+@require_role("admin")
+def dead_zone():
+    return jsonify(notes=[])`}
+                  />
+
+                  <h3 id="auth-debug-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Authentication & Authorization Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Authentication</td><td className="p-2.5 border border-border">Answers "who are you?"; assigns identity in a context.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Authorization</td><td className="p-2.5 border border-border">Answers "what can you do?"; checks permissions.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Password Hashing</td><td className="p-2.5 border border-border">Use slow, memory-hard KDFs (Argon2id, bcrypt) with salts & peppers.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Stateful vs Stateless</td><td className="p-2.5 border border-border">Sessions need a backend store; JWTs are self-contained and signed.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">OAuth 2.0 / OIDC</td><td className="p-2.5 border border-border">Delegated scoped authorization + ID tokens for federated login.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">RBAC</td><td className="p-2.5 border border-border">Roles map to permissions over resources; returns 403 on failure.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Timing Attack Defense</td><td className="p-2.5 border border-border">Constant-time hash comparison + equalized response latency.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Auth Summary">
+                    Authenticate identity first, authorize capabilities second. Store password hashes with Argon2id, secure cookies with HttpOnly and SameSite, and protect endpoints with RBAC and generic error messaging.
+                  </Callout>
+                </>
+              ) : chapter.number === 5 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 05 / Foundations</span>
+                    <h2 id="validations-and-transformations" className="text-3xl font-serif font-bold text-foreground">
+                      Validations & Transformations: The Front Door of Every API
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of the gate every piece of client data passes through before any business logic runs. Why validation exists, where it lives in the three-layer stack, how the 500 vs 400 error story plays out, the four flavors of validation, transformations (casting and normalization), and why frontend validation can never replace backend security.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">CORE VALIDATION GOALS</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-foreground/80">
+                      <div><strong>Data Integrity:</strong> incoming data matches expected types, ranges, and formats</div>
+                      <div><strong>Security:</strong> untrusted input never drives the system into unhandled states</div>
+                    </div>
+                  </div>
+
+                  <h3 id="what-they-are-why-they-exist" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. What They Are & Why They Exist
+                  </h3>
+                  <p>
+                    Validation answers <em>"is this data in the exact format my API expects?"</em> Transformation answers <em>"how do I reshape this data into the format my service layer wants?"</em> They run together at the front door before anything important happens.
+                  </p>
+
+                  <h3 id="where-it-lives-three-layers" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Where It Lives: The Three Layers
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Repository Layer:</strong> Deals exclusively with database queries, inserts, and persistence.</li>
+                    <li><strong>Service Layer:</strong> Owns the core business logic, orchestrating calls and side effects.</li>
+                    <li><strong>Controller Layer:</strong> The HTTP entry point. Owns status codes, response shapes, and crucially, <strong>validations and transformations</strong>.</li>
+                  </ul>
+
+                  <h3 id="the-500-vs-400-story" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Why It Is Critical: The 500 vs 400 Story
+                  </h3>
+                  <p>
+                    Without validation, sending invalid input (e.g. sending a number where text is expected) sails down to the database, causing a DB type mismatch that results in an unhelpful <strong>500 Internal Server Error</strong>. With validation at the gate, the server catches the error instantly and returns an actionable <strong>400 Bad Request</strong> before ever waking the database.
+                  </p>
+
+                  <h3 id="inside-the-pipeline-step-by-step" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Inside the Pipeline: Step by Step
+                  </h3>
+                  <p>
+                    A robust validation pipeline processes fields in strict layers:
+                  </p>
+                  <ol className="list-decimal pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Existence check:</strong> Does the field exist? If not → <em>"field is required"</em> (400).</li>
+                    <li><strong>Type check:</strong> Is it the correct primitive type (string, number, boolean, array)? If not → <em>"expected string"</em> (400).</li>
+                    <li><strong>Constraint check:</strong> Does it satisfy numerical ranges or string lengths? If not → <em>"length must be 5-100"</em> (400).</li>
+                  </ol>
+
+                  <hr className="my-8 border-border" />
+
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part II / The Four Flavors</span>
+                    <h2 id="the-four-types-of-validation" className="text-3xl font-serif font-bold text-foreground">
+                      The Four Flavors of Validation
+                    </h2>
+                  </div>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Type Validation:</strong> Ensures primitive types and recursive container elements match (e.g., list of strings).</li>
+                    <li><strong>Syntactic Validation:</strong> Ensures correct structural patterns (e.g., email format, phone regex, ISO date <code>YYYY-MM-DD</code>).</li>
+                    <li><strong>Semantic Validation:</strong> Enforces real-world domain logic (e.g., date of birth cannot be in the future, age $\le 120$).</li>
+                    <li><strong>Complex / Dependent Validation:</strong> Cross-field rules where one field's validity depends on another (e.g., password confirmation matches password, <code>partner</code> required when <code>married=true</code>).</li>
+                  </ul>
+
+                  <hr className="my-8 border-border" />
+
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part III / Transformation & Pipelines</span>
+                    <h2 id="transformation-casting-and-normalization" className="text-3xl font-serif font-bold text-foreground">
+                      Transformation as Casting & Normalization
+                    </h2>
+                  </div>
+                  <p>
+                    Query parameters always arrive as strings by default (e.g., <code>?page=2</code> arrives as <code>"page": "2"</code>). <strong>Transformation as casting</strong> forces strings into real integers before numeric validation runs. <strong>Transformation as normalization</strong> cleans up data after validation (e.g., lowercasing emails, stripping whitespace, adding country code prefixes to phone numbers).
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="validation_pipeline.py"
+                    code={`from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field, field_validator, ValidationError
+
+app = FastAPI()
+
+class CreateBook(BaseModel):
+    name: str = Field(min_length=5, max_length=100)
+
+    @field_validator("name")
+    @classmethod
+    def trim_and_normalize(cls, v: str) -> str:
+        return v.strip().title()
+
+@app.post("/api/books", status_code=201)
+def create_book_endpoint(body: CreateBook):
+    # Pydantic validates + normalizes automatically at the gate
+    return {"status": "success", "book": body.name}`}
+                  />
+
+                  <hr className="my-8 border-border" />
+
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part IV / The Golden Rule</span>
+                    <h2 id="frontend-vs-backend-validation" className="text-3xl font-serif font-bold text-foreground">
+                      Frontend UX vs. Backend Security
+                    </h2>
+                  </div>
+                  <p>
+                    Frontend validation is for <strong>user experience</strong> (instant feedback as the user types). Backend validation is for <strong>security and data integrity</strong>. Because APIs can be called directly via Postman, curl, or mobile apps without any frontend, backend validation is mandatory and can never be skippable.
+                  </p>
+
+                  <h3 id="validation-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Validation & Transformation Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Controller Layer</td><td className="p-2.5 border border-border">Front door where HTTP handling and validation live.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">500 vs 400</td><td className="p-2.5 border border-border">Validation catches bad input early, returning actionable 400 instead of DB 500.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Type Validation</td><td className="p-2.5 border border-border">Ensures correct primitives and collection element types.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Syntactic Validation</td><td className="p-2.5 border border-border">Enforces structural formatting (emails, phone regex, ISO dates).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Semantic Validation</td><td className="p-2.5 border border-border">Enforces real-world domain logic (DOB $\le$ today, age $\le 120$).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Complex Validation</td><td className="p-2.5 border border-border">Cross-field rules (password matching, conditional requirements).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Casting & Normalization</td><td className="p-2.5 border border-border">Transforms string query params into numbers and normalizes text casing.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Golden Rule</td><td className="p-2.5 border border-border">Frontend for UX; backend for security. Always implement both.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Validation Summary">
+                    Validations and transformations sit at the controller entry point. They reject malformed data with clean 400 responses, enforce type, syntactic, semantic, and complex rules, cast and normalize payloads, and guarantee backend security regardless of client behavior.
+                  </Callout>
+                </>
+              ) : chapter.number === 6 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 06 / Architecture</span>
+                    <h2 id="handlers-services-and-repositories" className="text-3xl font-serif font-bold text-foreground">
+                      Handlers, Services & Repositories: The Internal Server Lifecycle
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of how a single HTTP request travels inside your server—through routing, the three architectural layers, the middleware onion chain, and the request context that ties it all together.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">THE THREE ARCHITECTURAL LAYERS</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-foreground/80">
+                      <div><strong>Controller:</strong> HTTP entry point, status codes, request extraction & validation</div>
+                      <div><strong>Service:</strong> Pure business logic, orchestration, no HTTP awareness</div>
+                      <div><strong>Repository:</strong> Database queries, persistence, single responsibility data access</div>
+                    </div>
+                  </div>
+
+                  <h3 id="client-and-server" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. Client & Server
+                  </h3>
+                  <p>
+                    Everything begins with a client sending an HTTP request and a server returning a response. While network transport was covered in Chapter 01, this chapter traces the precise sequence of events <em>inside</em> the server between arrival and response.
+                  </p>
+
+                  <h3 id="entry-point-and-routing" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Entry Point & Routing
+                  </h3>
+                  <p>
+                    The operating system forwards incoming packets to the port your server listens on (e.g. <code>:3000</code>). The routing algorithm inspects the method and path, mapping it to a predefined <strong>handler</strong> (or controller) function.
+                  </p>
+
+                  <h3 id="why-three-layers" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Why Three Layers?
+                  </h3>
+                  <p>
+                    Separating concerns into handlers, services, and repositories prevents HTTP handling logic from bleeding into SQL queries and business rules, ensuring scalability, maintainability, and testability as the codebase grows.
+                  </p>
+
+                  <h3 id="controller-layer" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. The Controller / Handler Layer
+                  </h3>
+                  <p>
+                    The handler receives request and response objects from the runtime, executing a precise workflow: <strong>Data Extraction</strong> → <strong>Binding (Deserialization)</strong> → <strong>Validation</strong> → <strong>Transformation</strong> → <strong>Delegation</strong> (calling the service layer) → <strong>Sending the Response</strong>.
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="controller.py"
+                    code={`from dataclasses import dataclass
+from flask import request, jsonify
+
+@dataclass
+class CreateBookRequest:
+    title: str
+    author: str
+
+def create_book_handler():
+    # Extract body and deserialize into native structure
+    payload = request.get_json(silent=True)
+    if payload is None:
+        return jsonify({"error": "invalid request body"}), 400
+    req = CreateBookRequest(**payload)
+    return jsonify({"status": "received", "title": req.title}), 201`}
+                  />
+
+                  <h3 id="service-layer" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    5. The Service Layer
+                  </h3>
+                  <p>
+                    <strong>The Golden Rule of Services:</strong> The service layer should know absolutely nothing about HTTP (no request/response objects, no status codes, no validation concerns). It executes pure business logic and orchestrates repository calls.
+                  </p>
+
+                  <h3 id="repository-layer" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    6. The Repository Layer
+                  </h3>
+                  <p>
+                    The repository layer has a single responsibility: talking to the database. It receives data from the service, constructs SQL queries, executes them, and returns raw results back up.
+                  </p>
+
+                  <hr className="my-8 border-border" />
+
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part II / Middlewares & Context</span>
+                    <h2 id="middlewares-and-request-context" className="text-3xl font-serif font-bold text-foreground">
+                      Middlewares, the Next() Function & Request Context
+                    </h2>
+                  </div>
+                  <p>
+                    Middlewares occupy the boundaries between execution contexts, executing common operations like CORS, authentication, logging, and rate-limiting before the request reaches the handler.
+                  </p>
+
+                  <h3 id="the-next-function" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    The next() Function & Short-Circuiting
+                  </h3>
+                  <p>
+                    Calling <code>next()</code> passes execution to the next middleware or handler in the chain. Omitting <code>next()</code> and returning a response immediately <strong>short-circuits</strong> the request (e.g., stopping unauthorized requests at the auth middleware).
+                  </p>
+
+                  <h3 id="request-context" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Request Context
+                  </h3>
+                  <p>
+                    A per-request key-value store scoped to a single HTTP transaction. It allows upstream middlewares (like authentication) to securely stash verified data—such as <code>user_id</code> and <code>role</code>—so downstream handlers and services can read trusted identity without relying on client-supplied payloads.
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="middleware.py"
+                    code={`import uuid
+
+def request_id_middleware(next_handler):
+    def wrapper(request):
+        rid = str(uuid.uuid4())
+        request.context["request_id"] = rid
+        print(f"[{rid}] {request.method} {request.path}")
+        resp = next_handler(request)
+        resp.headers["X-Request-ID"] = rid
+        return resp
+    return wrapper`}
+                  />
+
+                  <h3 id="architecture-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Architecture Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Controller / Handler</td><td className="p-2.5 border border-border">Handles HTTP transport, status codes, deserialization, and validation.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Service Layer</td><td className="p-2.5 border border-border">Pure business logic & orchestration; completely HTTP-agnostic.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Repository Layer</td><td className="p-2.5 border border-border">Database queries and data persistence; single responsibility.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Middleware Chain</td><td className="p-2.5 border border-border">Sequential execution boundaries (CORS, Auth, Logging, Error handling).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Request Context</td><td className="p-2.5 border border-border">Per-request state storing verified identity, trace IDs, and deadlines.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Architecture Summary">
+                    Clean backend architecture separates HTTP transport (Controllers), business rules (Services), and database queries (Repositories). Middlewares compose cross-cutting concerns into a sequential onion chain, while per-request contexts securely propagate identity and trace IDs.
+                  </Callout>
+                </>
+              ) : chapter.number === 7 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 07 / API Design</span>
+                    <h2 id="api-design-rest" className="text-3xl font-serif font-bold text-foreground">
+                      API Design (REST): Resources, Methods, Versioning & Error Contracts
+                    </h2>
+                  </div>
+                  <p>
+                    REST isn't a technology you install; it's a set of agreements that let millions of clients and servers interoperate without coordination. This chapter takes REST apart, rebuilds it from Roy Fielding's architectural constraints, and turns every fuzzy design question into a concrete rule.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">REPRESENTATIONAL STATE TRANSFER</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-foreground/80">
+                      <div><strong>Representational:</strong> resources can be formatted as JSON, HTML, or XML</div>
+                      <div><strong>State:</strong> the current condition/attributes of a resource on the server</div>
+                      <div><strong>Transfer:</strong> moving representations back and forth over HTTP methods</div>
+                    </div>
+                  </div>
+
+                  <h3 id="what-rest-actually-is" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. What REST Actually Is
+                  </h3>
+                  <p>
+                    Coined by Roy Fielding in his 2000 PhD dissertation, REST defines constraints to keep web architectures scalable. The two most vital constraints in practice are <strong>Statelessness</strong> (each request carries all necessary context; servers hold no session memory) and <strong>Layered System</strong> (enabling CDNs, load balancers, and reverse proxies).
+                  </p>
+
+                  <h3 id="anatomy-of-a-route" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Anatomy of a Route & Resource Naming
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Always plural nouns:</strong> Resources are collections (e.g. <code>/books</code>, <code>/books/123</code>), never singular and never verbs.</li>
+                    <li><strong>No spaces or underscores:</strong> Use lowercase URL slugs with hyphens (e.g. <code>/books/harry-potter</code>).</li>
+                    <li><strong>Slashes mean hierarchy:</strong> Express ownership relationships (e.g. <code>/organizations/123/projects</code>).</li>
+                  </ul>
+
+                  <h3 id="methods-and-idempotency" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Methods & Idempotency
+                  </h3>
+                  <p>
+                    Methods express intent and define retry safety. An operation is <strong>idempotent</strong> if executing it multiple times leaves the server in the same final state.
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>GET:</strong> Safe, idempotent, cacheable read.</li>
+                    <li><strong>POST:</strong> Non-idempotent create or custom action (requires idempotency keys for safe retries).</li>
+                    <li><strong>PUT:</strong> Idempotent full replacement (warning: missing fields are wiped).</li>
+                    <li><strong>PATCH:</strong> Partial update (preferred for SPAs; guards against lost updates with <code>If-Match</code> and <code>ETag</code>).</li>
+                    <li><strong>DELETE:</strong> Idempotent removal (returns <code>204 No Content</code>).</li>
+                  </ul>
+
+                  <CodeBlock
+                    language="python"
+                    filename="rest_router.py"
+                    code={`from fastapi import FastAPI, HTTPException, Header, Response
+import json
+
+app = FastAPI()
+
+@app.patch("/v1/organizations/{id}")
+def update_organization(id: str, body: dict, if_match: str | None = Header(None)):
+    org = store.get(id)
+    if org is None:
+        raise HTTPException(404, "organization not found")
+    # Optimistic concurrency guard against lost updates
+    if if_match is not None and if_match != org["etag"]:
+        raise HTTPException(412, "resource changed; re-fetch and retry")
+    updated = store.patch(id, body)
+    return Response(
+        content=json.dumps(updated),
+        media_type="application/json",
+        headers={"ETag": updated["etag"]},
+    )`}
+                  />
+
+                  <h3 id="list-apis-page-sort-filter" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. List APIs: Page, Sort & Filter
+                  </h3>
+                  <p>
+                    Never dump an entire table. List endpoints must be robust with <strong>pagination</strong> (returning <code>{"{data, pagination}"}</code> with `page`, `limit`, `totalItems`, `totalPages`), <strong>sorting</strong> (with sane defaults like `createdAt` descending), and <strong>filtering</strong> via query parameters.
+                  </p>
+
+                  <h3 id="versioning-and-error-contracts" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    5. Versioning & Consistent Error Envelopes
+                  </h3>
+                  <p>
+                    Evolve APIs safely without breaking consumers by versioning via URL path (<code>/v1/</code> vs <code>/v2/</code>) on breaking changes. Wrap all failures in a consistent JSON error envelope carrying a machine-readable code, human message, field-level details, and a <code>requestId</code> for log tracing.
+                  </p>
+
+                  <h3 id="rest-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    REST API Design Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Resource Nouns</td><td className="p-2.5 border border-border">Always plural nouns (e.g. <code>/books</code>), never verbs.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">GET</td><td className="p-2.5 border border-border">Safe, idempotent read; cacheable.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">POST</td><td className="p-2.5 border border-border">Non-idempotent create (201 Created) or custom action (200 OK).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">PUT vs PATCH</td><td className="p-2.5 border border-border">PUT replaces entirely; PATCH applies partial updates safely.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">404 Rule</td><td className="p-2.5 border border-border">Return 404 only for a missing single ID; empty lists return 200 with `[]`.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Versioning</td><td className="p-2.5 border border-border">Namespace under <code>/v1/</code>; bump only on breaking changes.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="REST Summary">
+                    Model APIs around plural resource nouns and semantic HTTP methods. Enforce statelessness, paginate and sort list endpoints with sane defaults, version on breaking changes, and return consistent structured error envelopes with request IDs.
+                  </Callout>
+                </>
+              ) : chapter.number === 8 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 08 / Persistence</span>
+                    <h2 id="databases-postgresql" className="text-3xl font-serif font-bold text-foreground">
+                      Databases & PostgreSQL: Disk Persistence, Modeling, Indexing & Transactions
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of the persistence layer every backend relies on. Why databases live on disk, relational schema modeling, constraints and referential integrity, joins and parameterization, B-tree indexes, ACID transactions, and production essentials like connection pooling and avoiding N+1 queries.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">RAM VS DISK TRADEOFF</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-foreground/80">
+                      <div><strong>RAM (Primary):</strong> extremely fast, expensive, volatile (used for Caching / Redis)</div>
+                      <div><strong>Disk (Secondary):</strong> slower, cheap, persistent (used for Databases / Postgres)</div>
+                    </div>
+                  </div>
+
+                  <h3 id="why-databases-exist" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. Why Databases Exist & Why Not Text Files
+                  </h3>
+                  <p>
+                    Databases persist information across sessions. Plain text files fail at scale due to slow parsing, lack of structure, and zero concurrency control (leading to lost-update race conditions). A DBMS provides structured organization, access methods, integrity, and concurrency safety.
+                  </p>
+
+                  <h3 id="relational-vs-non-relational" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Relational (SQL) vs. Non-Relational (NoSQL) & Why Postgres
+                  </h3>
+                  <p>
+                    Relational databases enforce strict schemas and data integrity via SQL. Postgres is the sensible default due to its open-source nature, SQL standard compliance, extensibility, and first-class `jsonb` support which handles schemaless document storage without needing a separate NoSQL store.
+                  </p>
+
+                  <h3 id="data-types-and-modeling" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Data Types & Modeling Relationships
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Money & Text:</strong> Always use `decimal(10,2)` (or `numeric`) for currency to prevent floating-point rounding errors. Prefer `text` over `varchar(n)` in Postgres. Use `jsonb` over plain `json`.</li>
+                    <li><strong>Relationships:</strong> One-to-one (user profiles), one-to-many (projects to tasks via foreign keys), and many-to-many (users and projects via a linking table with composite primary keys).</li>
+                    <li><strong>Constraints:</strong> Primary keys, NOT NULL, UNIQUE, FOREIGN KEY with cascading rules (`ON DELETE CASCADE`, `RESTRICT`, `SET NULL`), and CHECK constraints.</li>
+                  </ul>
+
+                  <CodeBlock
+                    language="sql"
+                    filename="schema.sql"
+                    code={`CREATE TYPE task_status AS ENUM ('pending', 'in_progress', 'completed', 'cancelled');
+
+CREATE TABLE projects (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name        TEXT NOT NULL,
+  description TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE tasks (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  project_id  UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+  title       TEXT NOT NULL,
+  status      task_status NOT NULL DEFAULT 'pending',
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);`}
+                  />
+
+                  <h3 id="querying-joins-and-indexes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Querying, Joins & B-Tree Indexes
+                  </h3>
+                  <p>
+                    Always build queries starting from the <code>FROM</code> clause. Use <code>LEFT JOIN</code> to preserve parent rows even without matches, and <strong>always parameterize queries</strong> to prevent SQL injection. <strong>Indexes</strong> (backed internally by B-trees) replace slow sequential scans with direct disk jumps on columns used in <code>WHERE</code>, <code>JOIN</code>, and <code>ORDER BY</code> clauses.
+                  </p>
+
+                  <h3 id="transactions-acid-and-production" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    5. Transactions (ACID) & Production Essentials
+                  </h3>
+                  <p>
+                    Transactions guarantee <strong>ACID</strong> (Atomicity, Consistency, Isolation, Durability) for multi-step operations like money transfers. In production, prevent the **N+1 query problem** by collapsing loops into single JOINs, use connection pools, verify index usage with <code>EXPLAIN ANALYZE</code>, and implement soft deletes (`deleted_at TIMESTAMPTZ`) where historical auditing is required.
+                  </p>
+
+                  <h3 id="database-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Databases Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Money & Decimals</td><td className="p-2.5 border border-border">Always use `decimal(10,2)` for currency; never floats.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Text & JSON</td><td className="p-2.5 border border-border">Prefer `text` over `varchar` and `jsonb` over plain `json`.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Foreign Keys</td><td className="p-2.5 border border-border">Define explicit referential integrity (`ON DELETE CASCADE` / `RESTRICT`).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Parameterization</td><td className="p-2.5 border border-border">Never concatenate strings into SQL; always use parameterized placeholders.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Indexes</td><td className="p-2.5 border border-border">Index columns used in `WHERE`, `JOIN`, and `ORDER BY` clauses.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">ACID Transactions</td><td className="p-2.5 border border-border">Wrap multi-step writes in transactions to ensure atomicity and consistency.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">N+1 Queries</td><td className="p-2.5 border border-border">Replace loops of queries with single JOINs or aggregated JSON.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Database Summary">
+                    Databases persist data on disk with ACID guarantees. Default to PostgreSQL, model relationships with proper foreign keys and constraints, query safely via parameterization and JOINs, accelerate reads with B-tree indexes, and protect performance with connection pools and batching.
+                  </Callout>
+                </>
+              ) : chapter.number === 9 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 09 / Performance</span>
+                    <h2 id="caching-and-redis" className="text-3xl font-serif font-bold text-foreground">
+                      Caching & Redis: Decreasing Time and Effort at Scale
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of caching—the core mechanism that makes high-performance backend systems fast. From Google Search cache hits and Netflix global CDN edge nodes to hardware memory hierarchies, Redis in-memory key-value storage, caching strategies, and eviction policies.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">THE CACHING DEFINITION</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-foreground/80">
+                      <div><strong>Plain English:</strong> decreasing the amount of time and effort to perform work</div>
+                      <div><strong>Technical:</strong> keeping a carefully chosen <em>subset</em> of data in a faster-access location</div>
+                    </div>
+                  </div>
+
+                  <h3 id="what-is-caching" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. What is Caching? & Real-World Examples
+                  </h3>
+                  <p>
+                    Caching keeps a subset of primary data in faster storage (RAM or edge nodes) to avoid heavy computation or redundant data transfer. Real-world systems rely on this completely:
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Google Search:</strong> Caches search query results globally to avoid re-running expensive ranking pipelines on popular searches (Cache Hit vs. Cache Miss).</li>
+                    <li><strong>Netflix CDN:</strong> Places edge servers (PoPs) globally to stream heavy video payloads close to users, minimizing origin load and latency.</li>
+                    <li><strong>Twitter / X:</strong> Caches expensive ML-based trend detection computations in Redis.</li>
+                  </ul>
+
+                  <h3 id="levels-of-caching" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Levels of Caching: Network, Hardware & Software
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Network Level:</strong> Content Delivery Networks (CDNs) at edge locations and recursive DNS caches.</li>
+                    <li><strong>Hardware Level:</strong> CPU cache hierarchy (L1, L2, L3) and RAM vs. Disk physics (~100,000x speed difference due to electrical RAM access vs. mechanical HDD disk seeks).</li>
+                    <li><strong>Software Level:</strong> In-memory key-value NoSQL databases like Redis and Memcached.</li>
+                  </ul>
+
+                  <h3 id="caching-strategies-and-eviction" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Caching Strategies & Eviction Policies
+                  </h3>
+                  <p>
+                    When designing a cache, choose between **Lazy Caching (Cache-Aside)** (populate on miss) and **Write-Through Caching** (update DB and cache simultaneously). When RAM fills up, eviction policies decide what gets dropped:
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>LRU (Least Recently Used):</strong> Evicts the key that hasn't been accessed for the longest time.</li>
+                    <li><strong>LFU (Least Frequently Used):</strong> Evicts the key with the lowest total access count.</li>
+                    <li><strong>Volatile-TTL:</strong> Evicts keys with the soonest expiration time.</li>
+                  </ul>
+
+                  <CodeBlock
+                    language="python"
+                    filename="cache_aside.py"
+                    code={`import json, redis
+from dataclasses import dataclass, asdict
+
+r = redis.Redis(host="localhost", port=6379, decode_responses=True)
+TTL_SECONDS = 3600
+
+@dataclass
+class Product:
+    id: str
+    name: str
+    price: float
+
+def get_product(product_id: str) -> Product:
+    cache_key = f"product:{product_id}"
+
+    # 1. Try cache first (Cache Hit)
+    cached = r.get(cache_key)
+    if cached:
+        return Product(**json.loads(cached))
+
+    # 2. Cache Miss: fetch from DB
+    product = fetch_from_database(product_id)
+
+    # 3. Store in Redis with TTL
+    r.setex(cache_key, TTL_SECONDS, json.dumps(asdict(product)))
+    return product`}
+                  />
+
+                  <h3 id="redis-use-cases" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Redis Use Cases in Backend Development
+                  </h3>
+                  <p>
+                    Redis shines across four major backend patterns: **Database query caching** (read-heavy static data like product catalogs), **Session token storage** (O(1) RAM lookup instead of relational queries), **External API response caching** (respecting rate limits), and **Rate limiting middleware** using atomic `INCR` commands with automatic TTL windows.
+                  </p>
+
+                  <h3 id="caching-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Caching Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Subset Principle</td><td className="p-2.5 border border-border">Cache only frequently accessed data; RAM is scarce compared to disk.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Cache Hit / Miss</td><td className="p-2.5 border border-border">Hit serves instantly from RAM; miss fetches from primary source and caches.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Cache-Aside (Lazy)</td><td className="p-2.5 border border-border">Populate cache on demand when a miss occurs.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Write-Through</td><td className="p-2.5 border border-border">Simultaneously write to DB and cache; guarantees freshness.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">LRU vs LFU</td><td className="p-2.5 border border-border">LRU evicts least recently used; LFU evicts least frequently accessed.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Atomic Rate Limiting</td><td className="p-2.5 border border-border">Use Redis `INCR` with TTL windows for high-speed IP rate limiting.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Caching Summary">
+                    Caching bridges the speed gap between CPU and disk by keeping frequently accessed subsets of data in RAM or edge nodes. Use Redis for lightning-fast key-value lookups, session stores, and rate limiting, applying Cache-Aside or Write-Through strategies with proper LRU/LFU eviction policies.
+                  </Callout>
+                </>
+              ) : chapter.number === 10 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 10 / Resilience & Scale</span>
+                    <h2 id="task-queues-and-background-jobs" className="text-3xl font-serif font-bold text-foreground">
+                      Task Queues & Background Jobs: Decoupling Slow Work from the Request Lifecycle
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of why slow work belongs outside the HTTP request-response cycle, and how a task queue moves it there. Covering message brokers, producers and consumers, exponential backoff, visibility timeouts, idempotency patterns, worker rate limiting, monitoring, and advanced workflow orchestration with Temporal.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">THE ASYNCHRONOUS PIPELINE</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-foreground/80">
+                      <div><strong>Producer:</strong> API handler that serializes and enqueues tasks instantly</div>
+                      <div><strong>Broker:</strong> Durable queue (Redis/SQS) storing tasks until workers pick them up</div>
+                      <div><strong>Consumer (Worker):</strong> Separate process polling, executing, and ACKing tasks</div>
+                    </div>
+                  </div>
+
+                  <h3 id="what-is-a-background-task" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. What is a Background Task & Why We Need Them
+                  </h3>
+                  <p>
+                    A background task runs outside the synchronous request-response cycle. The classic motivator is user signup + email verification: synchronous email sending couples your API's reliability to third-party provider uptime, risking 500 errors or silent failures. Offloading to a queue unblocks the API instantly.
+                  </p>
+
+                  <h3 id="how-task-queues-work" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Brokers, Serialization & Visibility Timeouts
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Serialization:</strong> Tasks cross process boundaries via JSON payloads.</li>
+                    <li><strong>Brokers:</strong> Redis (Lists / Streams) or Amazon SQS (Standard vs FIFO).</li>
+                    <li><strong>Visibility Timeout:</strong> When a worker dequeues a task, it becomes invisible to other consumers for a timeout window. On success it sends an <strong>ACK</strong> (permanent delete); on crash/timeout it becomes visible again for automatic redelivery.</li>
+                  </ul>
+
+                  <h3 id="retries-backoff-and-idempotency" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Retries, Exponential Backoff & Idempotency
+                  </h3>
+                  <p>
+                    Failed tasks retry with exponential backoff and jitter to prevent thundering herds, landing in a **Dead Letter Queue (DLQ)** after max attempts. Because retries happen, all background tasks <strong>must be idempotent</strong>. Key patterns include Redis idempotency keys (`SET NX`), database upserts, full transaction rollbacks, and SQS FIFO deduplication IDs.
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="task_producer.py"
+                    code={`from fastapi import FastAPI
+from celery import Celery
+
+app = FastAPI()
+celery_app = Celery('tasks', broker='redis://localhost:6379/0')
+
+@celery_app.task(bind=True, max_retries=5, default_retry_delay=60)
+def send_verification_email(self, user_id: str, email: str, token: str):
+    try:
+        _do_send_email(email, token)
+    except Exception as exc:
+        countdown = 60 * (2 ** self.request.retries)
+        raise self.retry(exc=exc, countdown=countdown)
+
+@app.post("/signup", status_code=201)
+def signup(body: dict):
+    # 1. Create user in DB
+    user = create_user_in_db(body)
+    token = generate_token(user["id"])
+
+    # 2. Enqueue background task (returns in microseconds)
+    send_verification_email.delay(user["id"], user["email"], token)
+
+    return {"message": "Account created. Check your email."}`}
+                  />
+
+                  <h3 id="monitoring-and-temporal" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Worker Rate Limiting, Monitoring & Workflow Orchestration
+                  </h3>
+                  <p>
+                    Throttle workers against external API rate limits using Redis-backed **Token Bucket** algorithms executed via atomic Lua scripts. Monitor queues in production with Prometheus (`/metrics` endpoints) and Grafana. For complex multi-step workflows with conditional branching and compensation logic (Sagas), reach for **Temporal**.
+                  </p>
+
+                  <h3 id="task-queues-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Task Queues Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Producer / Consumer</td><td className="p-2.5 border border-border">Producer enqueues instantly; consumer worker processes asynchronously.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Visibility Timeout</td><td className="p-2.5 border border-border">Locks dequeued tasks during processing; auto-redelivers if unacked.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Exponential Backoff</td><td className="p-2.5 border border-border">Double retry delay after each failure with random jitter.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Dead Letter Queue (DLQ)</td><td className="p-2.5 border border-border">Captures persistently failed tasks after max retries for inspection.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Idempotency</td><td className="p-2.5 border border-border">Ensure running tasks 1 or 100 times produces identical side effects.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Temporal Workflows</td><td className="p-2.5 border border-border">Durable workflow engine for multi-step saga orchestration & retries.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Task Queues Summary">
+                    Background tasks decouple your API's reliability from slow external services. Use message brokers (Redis/SQS) with decoupled producer and worker processes, enforce exponential backoff and idempotency, monitor metrics with Prometheus, and use Temporal for complex multi-step workflows.
                   </Callout>
                 </>
               ) : (
