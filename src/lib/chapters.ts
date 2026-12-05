@@ -81,11 +81,11 @@ func main() {
     abstract: "HTTP methods describe the what of a request, your intent. Routing describes the where: which resource on the server your intent is aimed at.",
     whyItExists: "Once a request arrives, something must map it to the right handler on the right resource. Routing is the layer that decides where intent is aimed, end to end.",
     keyConcepts: [
-      "What (HTTP method / intent) vs Where (routing / target resource).",
-      "Static routes vs dynamic parameter routes (:id, *filepath).",
-      "Radix trees and Directed Acyclic Graphs (DAGs) for O(log N) or O(path length) lookups.",
-      "Route prioritization, conflicting wildcard precedence, and trailing slash handling.",
-      "Versioning strategies (URL path vs Accept header)."
+      "Method + Path -> Handler mapping forming a unique routing key.",
+      "Static routes vs Dynamic routes with path parameters (/users/:id).",
+      "Query parameters for filtering/options vs path parameters for resource identification.",
+      "Nested route hierarchies and resource ownership.",
+      "Radix trees and Directed Acyclic Graphs (DAGs) for O(log N) lookups without linear scanning."
     ],
     languages: ["Go", "Python", "TypeScript"],
     codeSnippet: {
@@ -259,11 +259,12 @@ func LoggingMiddleware(next http.Handler) http.Handler {
     abstract: "REST isn't a technology you install; it's a set of agreements that let millions of clients and servers interoperate without coordination.",
     whyItExists: "Unstructured APIs lead to fragile clients. RESTful design principles provide durable guidelines for resource naming, idempotency, pagination, and error envelopes.",
     keyConcepts: [
-      "REST as an agreement on resource representation, not RPC over HTTP.",
-      "Resource naming conventions (plural nouns, hierarchical nesting).",
-      "Idempotency in PUT, DELETE, and safe POST operations with idempotency keys.",
-      "Pagination strategies: offset-limit vs high-performance cursor pagination.",
-      "Standardized error envelopes and HTTP status code discipline."
+      "Representational State Transfer: three pillars (resources, states, wire transfer).",
+      "The Six Constraints (Client-Server, Uniform Interface, Layered System, Cache, Stateless, Code on Demand).",
+      "Route anatomy: always plural nouns, clean slugs, hierarchical slashes.",
+      "Method idempotency and safety (GET, POST, PUT, PATCH, DELETE) with idempotency keys.",
+      "List APIs with pagination (page/limit), sorting, and filtering with sane defaults.",
+      "Consistent error envelopes with machine-readable codes and requestId tracing."
     ],
     languages: ["Go", "Python"],
     codeSnippet: {
@@ -275,7 +276,6 @@ app = FastAPI()
 
 @app.get("/api/v1/posts")
 def list_posts(limit: int = Query(20, le=100), cursor: str | None = None):
-    # Cursor-based pagination logic
     return {"data": [], "next_cursor": "eyJpZCI6MTAwfQ=="}`
     }
   },
@@ -341,9 +341,8 @@ def get_user_profile(user_id: str):
     if cached:
         return cached.decode('utf-8')
 
-    # Fetch from database
     profile = fetch_from_db(user_id)
-    r.setex(cache_key, 300, profile) # TTL 5 mins
+    r.setex(cache_key, 300, profile)
     return profile`
     }
   },
@@ -378,7 +377,6 @@ import (
 )
 
 func ProcessJob(ctx context.Context, payload string) error {
-	// Simulate retryable task
 	fmt.Printf("Processing job payload: %s\\n", payload)
 	time.Sleep(1 * time.Second)
 	return nil
@@ -504,16 +502,12 @@ func (cb *CircuitBreaker) Call(fn func() error) error {
     codeSnippet: {
       language: "go",
       filename: "grpc_client.go",
-      code: `// Protobuf service definition excerpt
-// service UserService {
-//     rpc GetUser (UserRequest) returns (UserResponse);
-// }
-
-package main
+      code: `package main
 
 import (
 	"context"
 	"log"
+	"time"
 )
 
 func CallUserService(client UserServiceClient, userId string) {
@@ -637,25 +631,19 @@ import (
 
 func main() {
 	srv := &http.Server{Addr: ":8080"}
-
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-			log.Fatalf("listen: %s\n", err)
+			log.Fatalf("listen: %s\\n", err)
 		}
 	}()
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
 	<-quit
-	log.Println("Shutdown server gracefully...")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-
-	if err := srv.Shutdown(ctx); err != nil {
-		log.Fatal("Server forced to shutdown:", err)
-	}
-	log.Println("Server exiting.")
+	srv.Shutdown(ctx)
 }`
     }
   },
@@ -686,7 +674,6 @@ import hashlib
 
 def verify_webhook_signature(payload_bytes: bytes, signature_header: str, secret: str) -> bool:
     computed = hmac.new(secret.encode('utf-8'), payload_bytes, hashlib.sha256).hexdigest()
-    # Constant-time comparison to prevent timing attacks
     return hmac.compare_digest(f"sha256={computed}", signature_header)`
     }
   },
@@ -714,7 +701,6 @@ def verify_webhook_signature(payload_bytes: bytes, signature_header: str, secret
       code: `package main
 
 import (
-	"context"
 	"database/sql"
 	"time"
 )
@@ -781,7 +767,6 @@ def get_shard_db_connection(user_id: str, total_shards: int = 4):
 
 import (
 	"fmt"
-	"sync"
 )
 
 func worker(id int, jobs <-chan int, results chan<- int) {
@@ -789,20 +774,6 @@ func worker(id int, jobs <-chan int, results chan<- int) {
 		fmt.Printf("Worker %d started job %d\\n", id, j)
 		results <- j * 2
 	}
-}
-
-func main() {
-	jobs := make(chan int, 100)
-	results := make(chan int, 100)
-
-	for w := 1; w <= 3; w++ {
-		go worker(w, jobs, results)
-	}
-
-	for j := 1; j <= 5; j++ {
-		jobs <- j
-	}
-	close(jobs)
 }`
     }
   },
@@ -909,7 +880,6 @@ func ProduceEvent(topic, message string) error {
 	defer conn.Close()
 
 	conn.WriteMessages(kafka.Message{Value: []byte(message)})
-	fmt.Println("Event published successfully")
 	return nil
 }`
     }
@@ -937,7 +907,6 @@ func ProduceEvent(topic, message string) error {
       code: `package main
 
 import (
-	"log"
 	"net/http"
 	"github.com/gorilla/websocket"
 )
@@ -954,11 +923,11 @@ func handleWS(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 
 	for {
-		messageType, msg, err := conn.ReadMessage()
+		mt, msg, err := conn.ReadMessage()
 		if err != nil {
 			break
 		}
-		conn.WriteMessage(messageType, msg)
+		conn.WriteMessage(mt, msg)
 	}
 }`
     }
@@ -1059,10 +1028,6 @@ def run_agent_turn(messages):
       language: "go",
       filename: "shortener.go",
       code: `package main
-
-import (
-	"math/rand"
-)
 
 const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 

@@ -17,7 +17,7 @@ export default function HomePage() {
               </h1>
 
               <p className="text-lg sm:text-xl text-foreground/80 leading-relaxed max-w-2xl font-light">
-                A rigorous, 27-chapter illustrated handbook exploring the invisible machinery beneath backend frameworks from raw sockets and radix routing to distributed Kafka logs and AI agent loops.
+                A rigorous, 27-chapter illustrated handbook exploring the invisible machinery beneath backend frameworks from raw sockets and radix routing to distributed Kafka logs and AI agent loops. Now featuring enriched in-depth guides and code implementations for Chapters 01 through 17.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">

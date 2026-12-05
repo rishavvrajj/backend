@@ -44,27 +44,31 @@ export function TableOfContents() {
   if (headings.length === 0) return null;
 
   return (
-    <div className="space-y-3">
-      <h3 className="font-semibold text-xs uppercase tracking-wider text-foreground/70">
-        On This Page
-      </h3>
-      <nav className="space-y-1.5 text-xs">
-        {headings.map((heading) => (
-          <a
-            key={heading.id}
-            href={`#${heading.id}`}
-            className={`block transition-colors py-1 ${
-              heading.level === 3 ? "pl-3 border-l border-border" : ""
-            } ${
-              activeId === heading.id
-                ? "text-primary font-semibold"
-                : "text-foreground/70 hover:text-foreground"
-            }`}
-          >
-            {heading.text}
-          </a>
-        ))}
-      </nav>
+    <div className="space-y-4">
+      <div className="mind-toc-list flex flex-col items-end space-y-2">
+        {headings.map((heading) => {
+          const isActive = activeId === heading.id;
+
+          return (
+            <a
+              key={heading.id}
+              href={`#${heading.id}`}
+              className="mind-toc-row group/row relative flex w-full items-center justify-end py-1 transition-all"
+              aria-current={isActive ? "location" : undefined}
+            >
+              {/* Baton / Line (visible by default, hides on hover) */}
+              <span className="mind-toc-baton flex items-center justify-end transition-all duration-200 group-hover/row:opacity-0 group-hover/row:scale-x-50">
+                <span className={`h-[2px] shrink-0 rounded-full transition-all duration-200 ease-out ${isActive ? "w-8 bg-primary" : "w-4 bg-foreground/40"}`}></span>
+              </span>
+
+              {/* Label (hidden by default, appears on hover as clean text) */}
+              <span className="mind-toc-label absolute right-0 flex items-center justify-end whitespace-nowrap text-right text-[13px] font-medium text-foreground opacity-0 pointer-events-none transition-all duration-200 group-hover/row:opacity-100 group-hover/row:pointer-events-auto py-1">
+                {heading.text}
+              </span>
+            </a>
+          );
+        })}
+      </div>
     </div>
   );
 }
