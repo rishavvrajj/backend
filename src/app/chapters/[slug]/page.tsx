@@ -1784,6 +1784,720 @@ def signup(body: dict):
                     Background tasks decouple your API's reliability from slow external services. Use message brokers (Redis/SQS) with decoupled producer and worker processes, enforce exponential backoff and idempotency, monitor metrics with Prometheus, and use Temporal for complex multi-step workflows.
                   </Callout>
                 </>
+              ) : chapter.number === 11 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 11 / Search & Indexing</span>
+                    <h2 id="full-text-search-elasticsearch" className="text-3xl font-serif font-bold text-foreground">
+                      Full-Text Search & Elasticsearch: Inverted Indices, BM25 Scoring & Fuzzy Matching
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of why relational databases choke on text search (`ILIKE '%term%'`), how inverted indices invert document-to-word mappings, how BM25 relevance scoring works, and when to use Postgres Full-Text Search versus dedicated distributed search engines like Elasticsearch.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">NORMAL VS INVERTED INDEX</div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-foreground/80">
+                      <div><strong>Normal Index:</strong> Document → Words (find words in a doc)</div>
+                      <div><strong>Inverted Index:</strong> Word → Documents (find docs containing a word instantly)</div>
+                    </div>
+                  </div>
+
+                  <h3 id="origin-story-why-search-got-hard" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. Why SQL `ILIKE '%term%'` Fails at Scale
+                  </h3>
+                  <p>
+                    Relational databases act like a librarian performing a sequential scan over every row when given a leading wildcard query. Because a B-tree index requires a sorted prefix, leading wildcards disable index usage entirely, causing latency to balloon from 50ms to 30 seconds as tables grow from thousands to millions of rows.
+                  </p>
+
+                  <h3 id="the-inverted-index" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. The Inverted Index & Text Analysis Pipeline
+                  </h3>
+                  <p>
+                    Instead of scanning documents, search engines build an <strong>inverted index</strong> mapping every term to the documents containing it (posting lists). Incoming text passes through an analysis pipeline:
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Tokenisation:</strong> Breaking text into individual words.</li>
+                    <li><strong>Normalisation:</strong> Converting to lowercase.</li>
+                    <li><strong>Stemming / Lemmatisation:</strong> Reducing words to their root (e.g., "running" → "run").</li>
+                  </ul>
+
+                  <h3 id="elasticsearch-architecture-and-mapping" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Elasticsearch Architecture & Field Mappings
+                  </h3>
+                  <p>
+                    Built on Apache Lucene, Elasticsearch stores JSON documents and provides near real-time search. The mapping distinction is critical:
+                  </p>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><code>text</code>: Analysed, tokenised, and stemmed for full-text search.</li>
+                    <li><code>keyword</code>: Stored unanalysed for exact-match filtering (e.g., status codes, tags).</li>
+                  </ul>
+
+                  <CodeBlock
+                    language="python"
+                    filename="search_es.py"
+                    code={`from elasticsearch import Elasticsearch
+
+es = Elasticsearch("http://localhost:9200")
+
+def search_products(query_str: str):
+    response = es.search(
+        index="products",
+        query={
+            "multi_match": {
+                "query": query_str,
+                "fields": ["name^3", "description^1.5"],
+                "fuzziness": "AUTO"
+            }
+        }
+    )
+    return [hit["_source"] for hit in response["hits"]["hits"]]`}
+                  />
+
+                  <h3 id="bm25-relevance-scoring" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. BM25 Relevance Scoring & Fuzzy Matching
+                  </h3>
+                  <p>
+                    <strong>BM25 (Best Match 25)</strong> ranks documents using Term Frequency (TF), Inverse Document Frequency (IDF), document length normalisation, and field boosting. For typo tolerance, **Fuzzy Search** uses Levenshtein edit distance (`fuzziness: "AUTO"`) to match misspelled terms in milliseconds.
+                  </p>
+
+                  <h3 id="postgres-fts-vs-elasticsearch" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    5. Postgres Full-Text Search vs. Elasticsearch
+                  </h3>
+                  <p>
+                    Postgres provides native full-text search (`tsvector`, `tsquery`, and GIN indexes) which is perfectly adequate for moderate workloads on existing Postgres data. Reach for **Elasticsearch** when search is your product's core feature, data exceeds millions of documents, or advanced aggregations and typo tolerance are required.
+                  </p>
+
+                  <h3 id="search-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Full-Text Search Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">ILIKE '%term%'</td><td className="p-2.5 border border-border">Causes full table scans; never use on large text columns.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Inverted Index</td><td className="p-2.5 border border-border">Maps every term to posting lists (document IDs + positions).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Text vs Keyword</td><td className="p-2.5 border border-border">Text is tokenised/stemmed for search; keyword is exact-match.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">BM25 Scoring</td><td className="p-2.5 border border-border">Relevance ranking combining term frequency, IDF, and field weights.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Fuzzy Search</td><td className="p-2.5 border border-border">Levenshtein edit distance for typo-tolerant matching.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Postgres GIN Index</td><td className="p-2.5 border border-border">Native full-text search index for moderate datasets.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Search Summary">
+                    Relational `ILIKE` queries fail at scale because leading wildcards prevent index usage. Full-text search engines use inverted indices and BM25 scoring to deliver sub-millisecond relevance-ranked search. Use Postgres FTS for moderate needs and Elasticsearch for search-first products at scale.
+                  </Callout>
+                </>
+              ) : chapter.number === 12 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 12 / Resilience</span>
+                    <h2 id="error-handling-and-fault-tolerance" className="text-3xl font-serif font-bold text-foreground">
+                      Error Handling & Fault-Tolerant Systems: Designing for Inevitable Failures
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of how to build fault-tolerant backends. Covering the five classes of backend errors, logic errors as silent killers, database error categories and deadlocks, external service backoff with jitter, failing fast at startup, deep readiness checks, structured logging, and a global error handling middleware that acts as the final safety net.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">THE FIVE CLASSES OF BACKEND ERRORS</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-foreground/80">
+                      <div><strong>1. Logic Errors:</strong> wrong results without crashing (silent killers)</div>
+                      <div><strong>2. Database Errors:</strong> connection drops, deadlocks, constraint violations</div>
+                      <div><strong>3. External Service:</strong> timeouts, 429 rate limits, third-party outages</div>
+                      <div><strong>4. Validation Errors:</strong> malformed client input (caught at front door)</div>
+                      <div><strong>5. Configuration:</strong> missing env vars or secrets (fail fast at boot)</div>
+                    </div>
+                  </div>
+
+                  <h3 id="the-fault-tolerant-mindset" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. The Fault-Tolerant Mindset & Classes of Errors
+                  </h3>
+                  <p>
+                    Errors are inevitable. A fault-tolerant system is not one that never breaks, but one that breaks predictably, recovers gracefully, and reports clearly. <strong>Logic errors</strong> are the most dangerous because the application keeps running while producing incorrect business results or draining money.
+                  </p>
+
+                  <h3 id="database-and-external-service-errors" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Database & External Service Resilience
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Database Errors:</strong> Handle connection pool exhaustion, constraint violations (return 409 Conflict), and deadlocks (automatic retry on error 40P01).</li>
+                    <li><strong>External APIs:</strong> Set explicit timeouts and use **Exponential Backoff with Jitter** (random offset) to prevent thundering herds when recovering from HTTP 429 rate limits or outages.</li>
+                  </ul>
+
+                  <h3 id="failing-fast-and-health-checks" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Failing Fast at Startup & Deep Health Checks
+                  </h3>
+                  <p>
+                    Validate required environment variables before binding the server port. If a required secret or database URL is missing, crash immediately with a clear FATAL log rather than failing at runtime. Implement deep **Readiness Checks** (`/ready`) that ping the database and Redis cache, returning HTTP 503 if any subsystem is degraded.
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="global_error_handler.py"
+                    code={`from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+import logging
+
+app = FastAPI()
+logger = logging.getLogger("app")
+
+class AppError(Exception):
+    def __init__(self, status: int, message: str, details=None):
+        super().__init__(message)
+        self.status = status
+        self.message = message
+        self.details = details or []
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError):
+    return JSONResponse(
+        status_code=exc.status,
+        content={"code": exc.status, "message": exc.message, "details": exc.details}
+    )
+
+@app.exception_handler(Exception)
+async def unhandled_error_handler(request: Request, exc: Exception):
+    logger.error("unhandled_exception", exc_info=exc, extra={"path": request.url.path})
+    return JSONResponse(
+        status_code=500,
+        content={"code": 500, "message": "something went wrong"}
+    )`}
+                  />
+
+                  <h3 id="global-error-handler-and-security" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Global Error Handlers & Security Hygiene
+                  </h3>
+                  <p>
+                    The global error handler acts as the final safety net, converting any unhandled exception into a clean JSON response. For security, **never leak internal details** (table names, stack traces, SQL syntax errors) to clients. Use **vague authentication errors** ("invalid email or password") to prevent email enumeration attacks, and practice safe structured logging by redacting PII and secrets.
+                  </p>
+
+                  <h3 id="error-handling-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Error Handling Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Fail Fast at Boot</td><td className="p-2.5 border border-border">Validate all required environment variables before binding the server port.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Readiness Check</td><td className="p-2.5 border border-border">`/ready` endpoint pings database and Redis; returns 503 if degraded.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Backoff with Jitter</td><td className="p-2.5 border border-border">Double retry delay after each failure and add random noise.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Global Error Handler</td><td className="p-2.5 border border-border">Outer middleware converting unhandled exceptions into safe JSON responses.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Vague Auth Errors</td><td className="p-2.5 border border-border">Always return "invalid email or password" to prevent user enumeration.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Structured Logging</td><td className="p-2.5 border border-border">Log JSON objects with request IDs and user IDs; redact passwords and PII.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Error Handling Summary">
+                    Errors are inevitable in distributed systems. Design for failure by validating config at boot, monitoring deep health checks, retrying transient failures with exponential backoff and jitter, catching unhandled exceptions in a global error handler, and never leaking internal database schemas or PII to clients.
+                  </Callout>
+                </>
+              ) : chapter.number === 13 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 13 / Inter-Service Communication</span>
+                    <h2 id="grpc-and-inter-service-communication" className="text-3xl font-serif font-bold text-foreground">
+                      gRPC & Inter-Service Communication: Protobuf Contracts, HTTP/2 & Streaming
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of the RPC framework powering internal microservice fleets at Google, Netflix, and Uber. Covering Protocol Buffers binary serialization, the HTTP/2 multiplexed transport, the four streaming call types, deadlines and metadata propagation, gRPC interceptors, and production resilience.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">THE THREE PILLARS OF gRPC</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-foreground/80">
+                      <div><strong>1. Contract-First:</strong> API described in `.proto` files with code generation</div>
+                      <div><strong>2. Protobuf Binary:</strong> Compact wire format using field numbers instead of names</div>
+                      <div><strong>3. HTTP/2 Transport:</strong> Multiplexed streams supporting full bidirectional streaming</div>
+                    </div>
+                  </div>
+
+                  <h3 id="what-grpc-actually-is" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. What gRPC Actually Is & Why It Exists
+                  </h3>
+                  <p>
+                    gRPC is a framework for calling a function on another machine as if it were local. While REST models resources as nouns, gRPC models operations as verbs (remote procedure calls). It replaces bulky text JSON with compact binary Protocol Buffers and replaces HTTP/1.1 with multiplexed HTTP/2.
+                  </p>
+
+                  <h3 id="protocol-buffers-and-wire-format" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Protocol Buffers: Contracts & Wire Format
+                  </h3>
+                  <p>
+                    The <code>.proto</code> file is the single source of truth. Field numbers (e.g., <code>string id = 1;</code>) are the true identity on the wire, not field names. Protobuf encodes data using tiny tags and variable-length integers (varints) without quotes, commas, or field names, resulting in payloads 3-10x smaller than JSON.
+                  </p>
+
+                  <h3 id="the-four-call-types" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. The Four Streaming Call Types
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Unary:</strong> 1 request, 1 response (normal function call; ~90% of RPCs).</li>
+                    <li><strong>Server Streaming:</strong> 1 request, stream of responses (great for feeds or large result sets).</li>
+                    <li><strong>Client Streaming:</strong> Stream of requests, 1 response (great for batch uploads).</li>
+                    <li><strong>Bidirectional Streaming:</strong> Stream of requests and responses simultaneously over HTTP/2 full-duplex framing.</li>
+                  </ul>
+
+                  <CodeBlock
+                    language="python"
+                    filename="grpc_server.py"
+                    code={`from concurrent import futures
+import grpc
+import user_pb2 as pb
+import user_pb2_grpc as pb_grpc
+
+class UserService(pb_grpc.UserServiceServicer):
+    def GetUser(self, request, context):
+        if not request.id:
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "id is required")
+        user = pb.User(id=request.id, email="ada@example.com", full_name="Ada")
+        return pb.GetUserResponse(user=user)
+
+def serve():
+    server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
+    pb_grpc.add_UserServiceServicer_to_server(UserService(), server)
+    server.add_insecure_port("[::]:50051")
+    server.start()
+    server.wait_for_termination()`}
+                  />
+
+                  <h3 id="deadlines-metadata-and-interceptors" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Deadlines, Metadata, Interceptors & Security
+                  </h3>
+                  <p>
+                    Because networks fail, every call should have an absolute **Deadline** that propagates across service hops. Metadata acts as a key-value side-channel for auth tokens and trace IDs. **Interceptors** centralize cross-cutting concerns like logging and authentication (gRPC middleware), while TLS/mTLS and per-call credentials secure the transport.
+                  </p>
+
+                  <h3 id="grpc-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    gRPC Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Contract-First</td><td className="p-2.5 border border-border">Define schemas in `.proto` files; generate typed stubs.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Field Numbers</td><td className="p-2.5 border border-border">Never change or reuse field numbers; add new fields safely.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">HTTP/2 Multiplexing</td><td className="p-2.5 border border-border">Many concurrent RPC streams over a single long-lived TCP connection.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Deadlines</td><td className="p-2.5 border border-border">Absolute time bounds that propagate across service hops.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Status Codes</td><td className="p-2.5 border border-border">gRPC's own status enum (`OK`, `NOT_FOUND`, `UNAVAILABLE`, etc.).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Interceptors</td><td className="p-2.5 border border-border">Unary and stream middleware for auth, logging, and tracing.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">gRPC vs REST</td><td className="p-2.5 border border-border">gRPC for internal microservices; REST for public browser front doors.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="gRPC Summary">
+                    gRPC enables high-performance, typed inter-service communication using Protocol Buffers and multiplexed HTTP/2. Use it for internal microservice architectures with strict contracts, and rely on unary/streaming calls, propagated deadlines, and interceptors for robust distributed systems.
+                  </Callout>
+                </>
+              ) : chapter.number === 14 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 14 / Architecture & Ops</span>
+                    <h2 id="configuration-management" className="text-3xl font-serif font-bold text-foreground">
+                      Configuration Management: The DNA of Your Application
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of how the same application code behaves differently across environments without ever touching the codebase. Covering the full scope of configuration (beyond just secrets), storage sources (env vars, YAML, cloud secrets managers), environment-specific priorities, and why failing fast with strict validation at boot is non-negotiable.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">THE FULL SCOPE OF CONFIG</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-foreground/80">
+                      <div><strong>App Settings:</strong> ports, log levels, connection pool sizes, timeouts</div>
+                      <div><strong>External Services:</strong> DB connection strings, Stripe and Clerk API keys</div>
+                      <div><strong>Feature Flags:</strong> dynamic rollbacks, regional A/B testing rollouts</div>
+                    </div>
+                  </div>
+
+                  <h3 id="what-is-config-management" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. What is Configuration Management? (The DNA Analogy)
+                  </h3>
+                  <p>
+                    Configuration is the DNA of your application. It decides how your code runs in different environments. A common misconception is that config management is only about secrets and database URLs. In reality, it covers bootstrap sequences, external service integrations, log destinations, metrics endpoints, and feature flags.
+                  </p>
+
+                  <h3 id="types-and-sources-of-config" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Types & Sources of Configuration (Storage)
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Config Types:</strong> Application settings (log levels, timeouts), Database config, External service keys, and Feature flags.</li>
+                    <li><strong>Storage Sources:</strong> Operating system Environment Variables (loaded via `.env` or container runtimes), Structured Files (YAML/TOML which support comments, unlike JSON), and Cloud Secret Managers (HashiCorp Vault, AWS Parameter Store, Azure Key Vault).</li>
+                  </ul>
+
+                  <h3 id="environment-differences-and-security" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Per-Environment Differences & Security Best Practices
+                  </h3>
+                  <p>
+                    Environments have distinct priorities: Development (productivity & debugging), Test (automated QA), Staging (mirroring production affordably), and Production (reliability & security). Security rules require never hardcoding secrets, leveraging cloud secret managers with encryption at rest and in transit, enforcing the principle of least privilege, and regular rotation.
+                  </p>
+
+                  <CodeBlock
+                    language="python"
+                    filename="config_validator.py"
+                    code={`from enum import Enum
+from pydantic import Field, computed_field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from functools import lru_cache
+
+class Environment(str, Enum):
+    DEVELOPMENT = "development"
+    PRODUCTION = "production"
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", case_sensitive=False)
+
+    port: int = Field(default=8080, ge=1, le=65535)
+    app_env: Environment = Environment.DEVELOPMENT
+
+    # Mandatory secrets / DB config (fails at startup if missing)
+    db_host: str
+    db_password: str
+    stripe_api_key: str
+
+    @computed_field
+    @property
+    def database_url(self) -> str:
+        return f"postgresql://postgres:{self.db_password}@{self.db_host}:5432/app"
+
+@lru_cache
+def get_settings() -> Settings:
+    # Construction triggers validation: fails loudly at boot!
+    return Settings()`}
+                  />
+
+                  <h3 id="validation-at-boot" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. Validation at Boot: Failing Fast
+                  </h3>
+                  <p>
+                    The single most important rule in config management: <strong>always validate your configs at startup</strong> before binding any network ports. Using validation libraries like Pydantic, Zod, or go-playground/validator turns silent, mysterious runtime production crashes into loud, immediate, obvious boot errors.
+                  </p>
+
+                  <h3 id="config-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Configuration Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Full Scope</td><td className="p-2.5 border border-border">Covers app settings, DB params, external keys, and feature flags.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">YAML over JSON</td><td className="p-2.5 border border-border">Use YAML or TOML for config files to support team-sharing comments.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Cloud Secret Managers</td><td className="p-2.5 border border-border">Use HashiCorp Vault or AWS Parameter Store for encrypted storage.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Fail Fast at Boot</td><td className="p-2.5 border border-border">Validate all required config variables immediately upon application start.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Least Privilege</td><td className="p-2.5 border border-border">Restrict developer access to production secrets based on role.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Configuration Summary">
+                    Configuration management controls application behavior across environments without changing code. Store secrets securely in cloud secret managers, structure non-secret settings in YAML, and always validate your configuration schema loudly at boot to prevent silent production failures.
+                  </Callout>
+                </>
+              ) : chapter.number === 15 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 15 / Observability</span>
+                    <h2 id="logging-and-observability" className="text-3xl font-serif font-bold text-foreground">
+                      Logging & Observability: The Three Pillars of Production Systems
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of how to transform a black-box backend into a fully observable system. Covering the three pillars (Logs, Metrics, Traces), monitoring versus observability, structured JSON logging, Prometheus metric types, OpenTelemetry distributed tracing, the Grafana open-source stack, and designing actionable alerts around the Four Golden Signals.
+                  </p>
+
+                  <div className="my-6 p-6 rounded-xl bg-card border border-border shadow-sm font-mono text-xs space-y-2">
+                    <div className="text-primary font-bold">THE THREE PILLARS OF OBSERVABILITY</div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-foreground/80">
+                      <div><strong>Logs:</strong> What happened? (timestamped discrete events)</div>
+                      <div><strong>Metrics:</strong> What are the patterns? (aggregated numerical measurements)</div>
+                      <div><strong>Traces:</strong> Where did it go? (request journey across components/services)</div>
+                    </div>
+                  </div>
+
+                  <h3 id="why-observability-matters" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    1. Why Observability Matters & Monitoring vs. Observability
+                  </h3>
+                  <p>
+                    Monitoring tells you <em>that</em> something is wrong (e.g., CPU at 95%). Observability tells you <em>what</em> is wrong and <em>why</em> (e.g., CPU is 95% because function X is running an N+1 DB query). True observability correlates logs, metrics, and traces via shared request/trace IDs.
+                  </p>
+
+                  <h3 id="logging-deep-dive" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    2. Logging Deep Dive: Structured JSON & Log Levels
+                  </h3>
+                  <p>
+                    Use **structured JSON logging** in production so log aggregation tools (Loki, ELK) can parse fields natively without fragile regex. Maintain strict log level discipline: <code>DEBUG</code> (dev only), <code>INFO</code> (normal operations), <code>WARN</code> (unexpected but recoverable), <code>ERROR</code> (failures needing attention), and <code>FATAL</code> (unrecoverable boot errors triggering process termination).
+                  </p>
+
+                  <h3 id="metrics-and-distributed-tracing" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    3. Metrics (Prometheus) & Distributed Tracing (OpenTelemetry)
+                  </h3>
+                  <ul className="list-disc pl-6 space-y-2 text-foreground/85">
+                    <li><strong>Metrics:</strong> Prometheus core types—Counters (only go up), Gauges (up/down), and Histograms (latency percentiles like p99).</li>
+                    <li><strong>Distributed Tracing:</strong> Traces made of spans linked by parent-child relationships and propagated via W3C <code>traceparent</code> headers.</li>
+                  </ul>
+
+                  <CodeBlock
+                    language="python"
+                    filename="structured_logger.py"
+                    code={`import logging, os
+import structlog
+
+def configure_logging():
+    env = os.getenv("APP_ENV", "development")
+    renderer = structlog.processors.JSONRenderer() if env == "production" else structlog.dev.ConsoleRenderer(colors=True)
+
+    structlog.configure(
+        processors=[
+            structlog.contextvars.merge_contextvars,
+            structlog.processors.TimeStamper(fmt="iso"),
+            structlog.stdlib.add_log_level,
+            renderer,
+        ],
+        logger_factory=structlog.stdlib.LoggerFactory(),
+    )
+    logging.basicConfig(level=logging.INFO)
+
+log = structlog.get_logger().bind(service="todo-api")
+log.error("payment_failed", user_id="u_9a3f", error_code="card_declined")`}
+                  />
+
+                  <h3 id="grafana-stack-and-alert-design" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    4. The Grafana Open-Source Stack & Alert Design
+                  </h3>
+                  <p>
+                    The production open-source observability stack pairs Prometheus (metrics), Grafana (dashboards), Loki (cheap label-indexed logs), and Tempo (traces). Design alerts around Google SRE's **Four Golden Signals**: Latency, Traffic, Errors, and Saturation, distinguishing critical pages from low-priority warnings.
+                  </p>
+
+                  <h3 id="observability-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                    Observability Cheat-Sheet
+                  </h3>
+                  <div className="overflow-x-auto my-4">
+                    <table className="w-full text-left text-sm border-collapse border border-border">
+                      <thead>
+                        <tr className="bg-muted/50">
+                          <th className="p-2.5 border border-border">Concept</th>
+                          <th className="p-2.5 border border-border">Rule / Description</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td className="p-2.5 border border-border font-medium">Three Pillars</td><td className="p-2.5 border border-border">Logs (what happened), Metrics (trends), Traces (request journey).</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Structured JSON Logs</td><td className="p-2.5 border border-border">Always use JSON logs in production for O(1) parsing by log aggregators.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Request IDs</td><td className="p-2.5 border border-border">Inject a unique request ID in middleware and propagate across all logs/spans.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Prometheus Metrics</td><td className="p-2.5 border border-border">Expose counters, gauges, and latency histograms at `/metrics`.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">OpenTelemetry (OTel)</td><td className="p-2.5 border border-border">Vendor-neutral standard for distributed tracing and instrumentation.</td></tr>
+                        <tr><td className="p-2.5 border border-border font-medium">Four Golden Signals</td><td className="p-2.5 border border-border">Alert on Latency, Traffic, Errors, and Saturation.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <Callout type="tip" title="Observability Summary">
+                    A system is observable when logs, metrics, and traces are correlated and unified. Emit structured JSON logs with request IDs, expose Prometheus metrics for system health, implement OpenTelemetry distributed tracing across service boundaries, and alert on user-impacting golden signals.
+                  </Callout>
+                </>
+              ) : chapter.number === 16 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 16 / Resilience</span>
+                    <h2 id="graceful-shutdown" className="text-3xl font-serif font-bold text-foreground">
+                      Graceful Shutdown: Teaching Your Backend Good Manners
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of how to finish ongoing requests, clean up resources, and close connections properly before process termination instead of slamming the door shut.
+                  </p>
+                  <Callout type="tip" title="Graceful Shutdown Summary">
+                    Handle SIGTERM and SIGINT signals, drain in-flight HTTP requests within a 30s timeout window, and release resources in reverse order of acquisition (LIFO).
+                  </Callout>
+                </>
+              ) : chapter.number === 17 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 17 / Security</span>
+                    <h2 id="backend-security" className="text-3xl font-serif font-bold text-foreground">
+                      Backend Security: Defending Against Injection, Auth Flaws & XSS
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of the security mindset. Covering SQL injection and parameterised queries, command injection, Argon2id password hashing, secure HttpOnly cookies, BOLA/BFLA authorization, XSS sanitisation, and security headers (CSP, HSTS).
+                  </p>
+                  <Callout type="tip" title="Security Summary">
+                    Never trust user input. Use parameterised queries, Argon2id for passwords, secure HttpOnly/Secure/SameSite cookies, enforce object-level authorization (BOLA checks), and validate all boundaries.
+                  </Callout>
+                </>
+              ) : chapter.number === 18 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 18 / Performance</span>
+                    <h2 id="mastering-scaling-and-performance" className="text-3xl font-serif font-bold text-foreground">
+                      Mastering Scaling & Performance: Latency Percentiles & Caching
+                    </h2>
+                  </div>
+                  <p>
+                    A first-principles walkthrough of performance engineering: latency percentiles (P50, P90, P99), throughput and queuing curves, bottlenecks, N+1 query elimination, B-tree indexes, connection pooling, and tiered caching.
+                  </p>
+                  <Callout type="tip" title="Performance Summary">
+                    Measure before optimizing, focus on P99 tail latencies, keep utilization between 60-80%, fix database queries (indexes, N+1) first, and cache strategically.
+                  </Callout>
+                </>
+              ) : chapter.number === 19 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 19 / Infrastructure</span>
+                    <h2 id="infrastructure-architecture-and-beyond" className="text-3xl font-serif font-bold text-foreground">
+                      Infrastructure, Architecture & Beyond: Statelessness & Load Balancing
+                    </h2>
+                  </div>
+                  <p>
+                    How horizontal scaling relies on statelessness, load balancing algorithms, health checks, read replicas, sharding, CDNs, edge computing, monoliths vs. microservices, and serverless trade-offs.
+                  </p>
+                  <Callout type="tip" title="Infrastructure Summary">
+                    Externalise all state (sessions, files) to Redis/S3 to make server instances interchangeable. Use load balancers, read replicas, and CDNs to scale read and write traffic globally.
+                  </Callout>
+                </>
+              ) : chapter.number === 20 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 20 / Concurrency</span>
+                    <h2 id="concurrency-and-parallelism" className="text-3xl font-serif font-bold text-foreground">
+                      Concurrency & Parallelism: IO-Bound vs. CPU-Bound Execution Models
+                    </h2>
+                  </div>
+                  <p>
+                    Understanding OS threads, event loops and async/await state machines, Go goroutines and M:N schedulers, virtual threads, race conditions, mutexes, and channels.
+                  </p>
+                  <Callout type="tip" title="Concurrency Summary">
+                    Most backends are IO-bound. Use event loops, async/await, or goroutines for high-concurrency IO, and OS threads/multiprocessing for parallel CPU-bound work. Protect shared state with mutexes or channels.
+                  </Callout>
+                </>
+              ) : chapter.number === 21 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 21 / DevOps & CI/CD</span>
+                    <h2 id="docker-k8s-and-cicd" className="text-3xl font-serif font-bold text-foreground">
+                      Docker, K8s & CI/CD: Containers, Orchestration & Zero-Downtime Rollouts
+                    </h2>
+                  </div>
+                  <p>
+                    Linux namespaces and cgroups, Docker image layers and multi-stage builds, Kubernetes pods, deployments, services, ingress/gateway API, health probes, autoscaling, and CI/CD pipelines.
+                  </p>
+                  <Callout type="tip" title="DevOps Summary">
+                    Package apps into reproducible container images with multi-stage builds. Declare desired state in Kubernetes, and let control loops handle self-healing, scaling, and rolling updates.
+                  </Callout>
+                </>
+              ) : chapter.number === 22 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 22 / Testing</span>
+                    <h2 id="automated-testing" className="text-3xl font-serif font-bold text-foreground">
+                      Automated Testing: The Testing Pyramid, Unit Tests & Integration
+                    </h2>
+                  </div>
+                  <p>
+                    Confidence to change code via the testing pyramid (unit, integration, E2E), arrange-act-assert (AAA), test doubles, dependency injection seams, table-driven tests, Testcontainers, and test coverage.
+                  </p>
+                  <Callout type="tip" title="Testing Summary">
+                    Test behavior rather than implementation. Maintain a robust pyramid with fast unit tests at the base, Testcontainers for real database integration tests, and a fast CI gate.
+                  </Callout>
+                </>
+              ) : chapter.number === 23 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 23 / Event Streaming</span>
+                    <h2 id="message-brokers-and-kafka" className="text-3xl font-serif font-bold text-foreground">
+                      Message Brokers & Kafka: Append-Only Logs & Event Streams
+                    </h2>
+                  </div>
+                  <p>
+                    The distributed append-only commit log model, partitions, consumer groups, offsets and delivery semantics, retention, log compaction, schema registry, outbox pattern, and stream processing.
+                  </p>
+                  <Callout type="tip" title="Kafka Summary">
+                    Kafka treats events as a durable, append-only log that multiple consumer groups read independently at their own offset. Key by partition boundaries and build idempotent consumers.
+                  </Callout>
+                </>
+              ) : chapter.number === 24 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 24 / Real-Time</span>
+                    <h2 id="websockets-and-real-time" className="text-3xl font-serif font-bold text-foreground">
+                      WebSockets & Real-Time: Full-Duplex Pipes & Backplane Scaling
+                    </h2>
+                  </div>
+                  <p>
+                    HTTP push limitations, WebSocket upgrade handshakes, framing, connection lifecycles, heartbeats, hubs, rooms, backpressure, Redis pub/sub backplanes, and reconnections.
+                  </p>
+                  <Callout type="tip" title="WebSockets Summary">
+                    WebSockets provide persistent full-duplex communication. Authenticate at the handshake, run ping/pong heartbeats, bound send buffers for backpressure, and use a Redis backplane to scale across instances.
+                  </Callout>
+                </>
+              ) : chapter.number === 25 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 25 / API Contracts</span>
+                    <h2 id="openapi-specification-and-documentation" className="text-3xl font-serif font-bold text-foreground">
+                      OpenAPI Specification & Documentation: Contracts & Code Gen
+                    </h2>
+                  </div>
+                  <p>
+                    Machine-readable API contracts, OpenAPI 3.1 structure, security schemes, Swagger UI integration, design-first vs. code-first workflows, code generation, and CI validation.
+                  </p>
+                  <Callout type="tip" title="OpenAPI Summary">
+                    Treat the OpenAPI spec as the single source of truth for your API. Use it to generate client SDKs, power interactive Swagger UI docs, and validate implementations in CI.
+                  </Callout>
+                </>
+              ) : chapter.number === 26 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 26 / AI & Agents</span>
+                    <h2 id="ai-agents-and-loop-engineering" className="text-3xl font-serif font-bold text-foreground">
+                      AI Agents & Loop Engineering: Bounded Control Loops & Tool Use
+                    </h2>
+                  </div>
+                  <p>
+                    AI agents as backend-controlled state machines around LLMs, LangGraph execution loops (inspect, plan, act, observe, evaluate), allowlisted tool execution, structured validation, and production safeguards.
+                  </p>
+                  <Callout type="tip" title="AI Agents Summary">
+                    Let the model propose actions, but let the backend enforce policy, authorization, idempotency, and timeouts. Expose narrow tools and run agent workflows as durable backend worker jobs.
+                  </Callout>
+                </>
+              ) : chapter.number === 27 ? (
+                <>
+                  <div className="space-y-2 mb-6">
+                    <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 27 / System Design</span>
+                    <h2 id="url-shortener-system-design-hld-and-lld" className="text-3xl font-serif font-bold text-foreground">
+                      URL Shortener System Design: HLD & LLD at Scale
+                    </h2>
+                  </div>
+                  <p>
+                    High-level and low-level design of a scalable URL shortener: distributed ID generation with Base62 counters, collision handling, TTL expiration, asynchronous click tracking, hot key caching, and complete Go/Python code implementations.
+                  </p>
+                  <Callout type="tip" title="URL Shortener Summary">
+                    Combine Base62 encoding with distributed Redis counters for compact unique IDs. Use multi-layer caching (CDN + local LRU) for read-heavy redirects, and async Redis streams for non-blocking click analytics.
+                  </Callout>
+                </>
               ) : (
                 <ChapterBody chapter={chapter} />
               )}
