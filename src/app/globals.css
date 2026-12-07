@@ -83,3 +83,21 @@ html {
   transform-origin: center;
   animation: back-spin-out 700ms ease-in-out forwards;
 }
+
+/* Click scale to zero and back with 360 rotation */
+@keyframes spin-scale-click {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(0) rotate(180deg);
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+.animate-spin-scale {
+  transform-origin: center;
+  animation: spin-scale-click 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
