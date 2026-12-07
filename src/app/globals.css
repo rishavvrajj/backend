@@ -17,6 +17,23 @@
   --code-fg: #F4F4F5;
 }
 
+.dark {
+  color-scheme: dark;
+  /* VS Code Dark Theme Colors */
+  --background: #151515;
+  --foreground: #D4D4D4;
+  --surface: #1E1E1E;
+  --surface-muted: #252526;
+  --border: #333333;
+  --primary: #F47421;
+  --primary-hover: #FF8C42;
+  --accent-teal: #4EC9B0;
+  --accent-blue: #569CD6;
+  --accent-amber: #CE9178;
+  --code-bg: #1E1E1E;
+  --code-fg: #D4D4D4;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

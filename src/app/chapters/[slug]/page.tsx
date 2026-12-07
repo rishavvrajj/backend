@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { TableOfContents } from "@/components/TableOfContents";
 import { ChapterBackButton } from "@/components/ChapterBackButton";
+import { ChapterRightButton } from "@/components/ChapterRightButton";
 import { CHAPTERS, getChapterBySlug, getAdjacentChapters } from "@/lib/chapters";
 import { ChapterBody } from "@/components/chapters/ChapterBody";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
@@ -173,8 +174,14 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
           </main>
 
           {/* Table of Contents Right Column */}
-          <div className="lg:col-start-10 lg:col-span-3 lg:sticky lg:top-8 hidden lg:block">
-            <TableOfContents />
+          <div className="lg:col-start-10 lg:col-span-3 lg:sticky lg:top-8 hidden lg:flex flex-col justify-between h-[calc(100vh-6rem)]">
+            <div className="flex justify-end">
+              <ChapterRightButton />
+            </div>
+            <div className="my-auto w-full">
+              <TableOfContents />
+            </div>
+            <div />
           </div>
         </div>
       </div>
