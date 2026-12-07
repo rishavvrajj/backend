@@ -5,17 +5,16 @@ export function Chapter17() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 17 / Resilience</span>
-        <h2 id="backend-security" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="backend-security" className="text-lg font-serif font-bold">
           Backend Security: Hardening Systems Against Modern Attack Vectors
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         Almost every security vulnerability in backend systems stems from a single fundamental mistake: <strong>treating untrusted client input as code or as verified truth</strong>. In distributed web applications, the perimeter is porous. Attackers do not use your frontend browser; they send raw HTTP requests via <code>curl</code>, Burp Suite, or custom scripts, manipulating parameters, headers, cookies, and JSON payloads in ways your happy-path controllers never anticipated.
       </p>
 
-      <p>
+      <p className="text-base">
         Security cannot be bolted on as an afterthought or handled solely by perimeter firewalls. It must be engineered into every database query builder, webhook dispatcher, authentication middleware, and input parser from first principles. This chapter examines the core pillars of backend security: OWASP Top 10 mitigations, Broken Object Level Authorization (BOLA), Server-Side Request Forgery (SSRF), rate limiting, and cryptographic hygiene.
       </p>
 
@@ -29,26 +28,26 @@ export function Chapter17() {
         </div>
       </div>
 
-      <h3 id="sql-injection-and-parameterized-queries" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="sql-injection-and-parameterized-queries" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. SQL Injection (SQLi) & Parameterized Queries
       </h3>
-      <p>
+      <p className="text-base">
         SQL injection occurs when untrusted user input is directly concatenated into a SQL query string. The database parser is tricked into treating data as executable query instructions.
       </p>
-      <p>
+      <p className="text-base">
         <em>Vulnerable antipattern:</em> <code>query = "SELECT * FROM users WHERE username = '" + username + "'"</code>. If an attacker inputs `admin' OR '1'='1`, the query evaluates to `SELECT * FROM users WHERE username = 'admin' OR '1'='1'`, bypassing authentication entirely.
       </p>
-      <p>
+      <p className="text-base">
         <em>Defense:</em> Always use parameterized queries (prepared statements). The database driver separates the query structure (AST) from the parameter values, ensuring parameters are never parsed as SQL syntax.
       </p>
 
-      <h3 id="server-side-request-forgery-ssrf" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="server-side-request-forgery-ssrf" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Server-Side Request Forgery (SSRF)
       </h3>
-      <p>
+      <p className="text-base">
         SSRF happens when a backend application accepts a URL from a client and fetches its content without strict validation. Attackers can force your server to query internal cloud metadata endpoints (e.g., AWS IMDS at `http://169.254.169.254/latest/meta-data/` to steal IAM credentials), internal microservices behind a firewall (<code>http://localhost:6379/</code> Redis), or local network devices.
       </p>
-      <p>
+      <p className="text-base">
         <em>Defenses against SSRF:</em>
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -57,20 +56,20 @@ export function Chapter17() {
         <li>Disable automatic HTTP redirects to prevent attackers from bypassing domain checks via 302 redirects to internal IPs.</li>
       </ul>
 
-      <h3 id="bola-idor-and-multi-tenant-isolation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="bola-idor-and-multi-tenant-isolation" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. BOLA / IDOR (Broken Object Level Authorization)
       </h3>
-      <p>
+      <p className="text-base">
         BOLA occurs when an endpoint uses predictable resource IDs (e.g., `/api/v1/orders/1042`) and checks only whether the user is authenticated, failing to verify whether the authenticated user actually owns order `1042`. An attacker simply increments the integer ID to scrape all user data across the system.
       </p>
-      <p>
+      <p className="text-base">
         <em>Defense:</em> Always scope database queries by the authenticated user's tenant ID or user ID in the WHERE clause: `SELECT * FROM orders WHERE id = $1 AND user_id = $2`. Use UUIDv4 or cryptographically random IDs instead of sequential auto-incrementing integers.
       </p>
 
-      <h3 id="production-implementations-go-and-python" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-go-and-python" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Production Implementations: Secure Webhook Verification & Parameterized Queries
       </h3>
-      <p>
+      <p className="text-base">
         Below is a production Python snippet demonstrating secure constant-time HMAC webhook verification (preventing timing attacks) and a Go snippet demonstrating parameterized SQL queries.
       </p>
 
@@ -97,7 +96,7 @@ async def verify_stripe_style_webhook(request: Request, x_signature: str = Heade
     return True`}
       />
 
-      <p className="mt-4">
+      <p className="mt-4 text-base">
         Go database query with strict parameterization:
       </p>
 
@@ -133,10 +132,10 @@ func GetUserSecure(ctx context.Context, db *sql.DB, userID string, tenantID stri
 }`}
       />
 
-      <h3 id="rate-limiting-algorithms" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="rate-limiting-algorithms" className="text-lg font-serif font-bold  pt-4 mb-2">
         5. Rate Limiting Algorithms
       </h3>
-      <p>
+      <p className="text-base">
         To prevent brute-force attacks, DDoS, and API abuse, backends implement rate limiting at the gateway or middleware layer:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -145,21 +144,21 @@ func GetUserSecure(ctx context.Context, db *sql.DB, userID string, tenantID stri
         <li><strong>Sliding Window Counter:</strong> Tracks request counts across rolling time windows in Redis using sorted sets or multi-window weighted averages.</li>
       </ul>
 
-      <h3 id="cryptographic-hygiene" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="cryptographic-hygiene" className="text-lg font-serif font-bold  pt-4 mb-2">
         6. Cryptographic Hygiene & Password Hashing
       </h3>
-      <p>
+      <p className="text-base">
         Never store plaintext passwords or use fast hashing algorithms like MD5, SHA-1, or plain SHA-256 for passwords. Use memory-hard key derivation functions like <strong>Argon2id</strong> or <strong>bcrypt</strong> with a high cost factor (work factor) to thwart GPU-based brute-force cracking. Always use constant-time comparison functions when checking password hashes or API tokens.
       </p>
 
-      <h3 id="security-testing-and-fuzzing" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="security-testing-and-fuzzing" className="text-lg font-serif font-bold  pt-4 mb-2">
         7. Security Testing & Fuzzing
       </h3>
-      <p>
+      <p className="text-base">
         Incorporate automated dynamic application security testing (DAST) and static code analysis (SAST) into your CI/CD pipelines. Tools like Gosec (Go), Bandit (Python), and OWASP ZAP scan code and running endpoints for common vulnerabilities, hardcoded secrets, and missing security headers (CSP, HSTS).
       </p>
 
-      <h3 id="practical-production-guidance" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="practical-production-guidance" className="text-lg font-serif font-bold  pt-4 mb-2">
         8. Practical Production Guidance
       </h3>
       <Callout type="tip" title="Security Hardening Checklist">
@@ -170,7 +169,7 @@ func GetUserSecure(ctx context.Context, db *sql.DB, userID string, tenantID stri
         </ul>
       </Callout>
 
-      <h3 id="glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
         9. Glossary
       </h3>
       <dl className="space-y-2 text-sm">
@@ -188,7 +187,7 @@ func GetUserSecure(ctx context.Context, db *sql.DB, userID string, tenantID stri
         </div>
       </dl>
 
-      <h3 id="review-questions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="review-questions" className="text-lg font-serif font-bold  pt-4 mb-2">
         10. Review Questions
       </h3>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85 text-sm">
@@ -199,7 +198,7 @@ func GetUserSecure(ctx context.Context, db *sql.DB, userID string, tenantID stri
         <li>What are the core trade-offs between Token Bucket and Sliding Window rate limiting algorithms?</li>
       </ol>
 
-      <h3 id="references" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="references" className="text-lg font-serif font-bold  pt-4 mb-2">
         11. References & Citations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85 text-sm">

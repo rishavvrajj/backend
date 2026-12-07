@@ -119,29 +119,20 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
           </div>
 
           {/* Central Article Column - Structured & Readable */}
-          <main className="lg:col-start-4 lg:col-span-6 space-y-8">
-            <div className="space-y-4 pb-8 border-b border-border">
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-mono font-medium text-primary">
-                  Chapter {chapter.number < 10 ? `0${chapter.number}` : chapter.number}
-                </span>
-                <div className="flex items-center gap-1.5 text-xs text-foreground/60 font-mono">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>{chapter.readingTime}</span>
-                </div>
-              </div>
+          <main className="lg:col-start-4 lg:col-span-6 space-y-10">
+            <div className="space-y-3 pb-8 border-b border-border/60">
 
-              <h1 className="text-3xl sm:text-5xl font-serif tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-foreground">
                 {chapter.title}
               </h1>
 
-              <p className="text-base sm:text-lg text-foreground/80 leading-relaxed font-light">
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-light">
                 {chapter.subtitle}
               </p>
             </div>
 
             {/* Content Body */}
-            <article className="prose prose-editorial max-w-none text-foreground/90 space-y-6 text-base leading-relaxed">
+            <article className="prose prose-editorial max-w-none text-foreground/80 space-y-6 text-base leading-relaxed">
               <ChapterComponent />
             </article>
 

@@ -5,13 +5,12 @@ export function Chapter12() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 12 / Resilience</span>
-        <h2 id="error-handling-and-fault-tolerance" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="error-handling-and-fault-tolerance" className="text-lg font-serif font-bold">
           Error Handling & Fault-Tolerant Systems: Designing for Inevitable Failures
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         A first-principles walkthrough of how to build fault-tolerant backends. Covering the five classes of backend errors, logic errors as silent killers, database error categories and deadlocks, external service backoff with jitter, failing fast at startup, deep readiness checks, structured logging, and a global error handling middleware that acts as the final safety net.
       </p>
 
@@ -26,14 +25,14 @@ export function Chapter12() {
         </div>
       </div>
 
-      <h3 id="the-fault-tolerant-mindset" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="the-fault-tolerant-mindset" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. The Fault-Tolerant Mindset & Classes of Errors
       </h3>
-      <p>
+      <p className="text-base">
         Errors are inevitable. A fault-tolerant system is not one that never breaks, but one that breaks predictably, recovers gracefully, and reports clearly. <strong>Logic errors</strong> are the most dangerous because the application keeps running while producing incorrect business results or draining money.
       </p>
 
-      <h3 id="database-and-external-service-errors" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="database-and-external-service-errors" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Database & External Service Resilience
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">

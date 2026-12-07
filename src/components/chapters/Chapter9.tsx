@@ -6,12 +6,11 @@ export function Chapter9() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 09 / Performance</span>
-          <h2 id="caching-and-redis" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="caching-and-redis" className="text-lg font-serif font-bold">
             Caching & Redis: Decreasing Time and Effort at Scale
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           A first-principles walkthrough of caching—the core mechanism that makes high-performance backend systems fast. From Google Search cache hits and Netflix global CDN edge nodes to hardware memory hierarchies, Redis in-memory key-value storage, caching strategies, and eviction policies.
         </p>
 
@@ -23,10 +22,10 @@ export function Chapter9() {
           </div>
         </div>
 
-        <h3 id="what-is-caching" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="what-is-caching" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. What is Caching? & Real-World Examples
         </h3>
-        <p>
+        <p className="text-base">
           Caching keeps a subset of primary data in faster storage (RAM or edge nodes) to avoid heavy computation or redundant data transfer. Real-world systems rely on this completely:
         </p>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -35,7 +34,7 @@ export function Chapter9() {
           <li><strong>Twitter / X:</strong> Caches expensive ML-based trend detection computations in Redis.</li>
         </ul>
 
-        <h3 id="levels-of-caching" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="levels-of-caching" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. Levels of Caching: Network, Hardware & Software
         </h3>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -44,10 +43,10 @@ export function Chapter9() {
           <li><strong>Software Level:</strong> In-memory key-value NoSQL databases like Redis and Memcached.</li>
         </ul>
 
-        <h3 id="caching-strategies-and-eviction" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="caching-strategies-and-eviction" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. Caching Strategies & Eviction Policies
         </h3>
-        <p>
+        <p className="text-base">
           When designing a cache, choose between **Lazy Caching (Cache-Aside)** (populate on miss) and **Write-Through Caching** (update DB and cache simultaneously). When RAM fills up, eviction policies decide what gets dropped:
         </p>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -87,14 +86,14 @@ def get_product(product_id: str) -> Product:
     return product`}
         />
 
-        <h3 id="redis-use-cases" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="redis-use-cases" className="text-lg font-serif font-bold  pt-4 mb-2">
           4. Redis Use Cases in Backend Development
         </h3>
-        <p>
+        <p className="text-base">
           Redis shines across four major backend patterns: **Database query caching** (read-heavy static data like product catalogs), **Session token storage** (O(1) RAM lookup instead of relational queries), **External API response caching** (respecting rate limits), and **Rate limiting middleware** using atomic `INCR` commands with automatic TTL windows.
         </p>
 
-        <h3 id="caching-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="caching-cheat-sheet" className="text-lg font-serif font-bold  pt-4 mb-2">
           Caching Cheat-Sheet
         </h3>
         <div className="overflow-x-auto my-4">

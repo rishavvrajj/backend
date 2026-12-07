@@ -5,13 +5,12 @@ export function Chapter10() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 10 / Resilience & Scale</span>
-        <h2 id="task-queues-and-background-jobs" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="task-queues-and-background-jobs" className="text-lg font-serif font-bold">
           Task Queues & Background Jobs: Decoupling Slow Work from the Request Lifecycle
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         A first-principles walkthrough of why slow work belongs outside the HTTP request-response cycle, and how a task queue moves it there. Covering message brokers, producers and consumers, exponential backoff, visibility timeouts, idempotency patterns, worker rate limiting, monitoring, and advanced workflow orchestration with Temporal.
       </p>
 
@@ -24,14 +23,14 @@ export function Chapter10() {
         </div>
       </div>
 
-      <h3 id="what-is-a-background-task" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="what-is-a-background-task" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. What is a Background Task & Why We Need Them
       </h3>
-      <p>
+      <p className="text-base">
         A background task runs outside the synchronous request-response cycle. The classic motivator is user signup + email verification: synchronous email sending couples your API's reliability to third-party provider uptime, risking 500 errors or silent failures. Offloading to a queue unblocks the API instantly.
       </p>
 
-      <h3 id="how-task-queues-work" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="how-task-queues-work" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Brokers, Serialization & Visibility Timeouts
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -40,10 +39,10 @@ export function Chapter10() {
         <li><strong>Visibility Timeout:</strong> When a worker dequeues a task, it becomes invisible to other consumers for a timeout window. On success it sends an <strong>ACK</strong> (permanent delete); on crash/timeout it becomes visible again for automatic redelivery.</li>
       </ul>
 
-      <h3 id="retries-backoff-and-idempotency" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="retries-backoff-and-idempotency" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Retries, Exponential Backoff & Idempotency
       </h3>
-      <p>
+      <p className="text-base">
         Failed tasks retry with exponential backoff and jitter to prevent thundering herds, landing in a <strong>Dead Letter Queue (DLQ)</strong> after max attempts. Because retries happen, all background tasks <strong>must be idempotent</strong>. Key patterns include Redis idempotency keys (`SET NX`), database upserts, full transaction rollbacks, and SQS FIFO deduplication IDs.
       </p>
 
@@ -76,10 +75,10 @@ def signup(body: dict):
     return {"message": "Account created. Check your email."}`}
       />
 
-      <h3 id="monitoring-and-temporal" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="monitoring-and-temporal" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Worker Rate Limiting, Monitoring & Workflow Orchestration
       </h3>
-      <p>
+      <p className="text-base">
         Throttle workers against external API rate limits using Redis-backed <strong>Token Bucket</strong> algorithms executed via atomic Lua scripts. Monitor queues in production with Prometheus (`/metrics` endpoints) and Grafana. For complex multi-step workflows with conditional branching and compensation logic (Sagas), reach for <strong>Temporal</strong>.
       </p>
 

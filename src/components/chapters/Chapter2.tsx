@@ -6,12 +6,11 @@ export function Chapter2() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 02 / Foundations</span>
-          <h2 id="what-routing-is" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="what-routing-is" className="text-lg font-serif font-bold">
             Routing: The Where of Every Request
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           HTTP methods describe the <strong>what</strong> of a request—your intent. Routing describes the <strong>where</strong>: which resource on the server your intent is aimed at. This manual covers routing end to end: static and dynamic routes, path and query parameters, nesting, versioning, catch-alls, and a worked object-oriented router implementation.
         </p>
 
@@ -25,31 +24,31 @@ export function Chapter2() {
           </div>
         </div>
 
-        <h3 id="method-path-handler" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="method-path-handler" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. Method + Path → Handler (The Unique Key)
         </h3>
-        <p>
+        <p className="text-base">
           The server takes the method and route and treats them together as a unique key that maps to one handler. For example, <code>GET /api/books</code> fetches books while <code>POST /api/books</code> creates one. Same path + different method = different destination.
         </p>
 
-        <h3 id="static-routes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="static-routes" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. Static Routes
         </h3>
-        <p>
+        <p className="text-base">
           A <strong>static route</strong> is a fixed path string with no variable parameters (e.g., <code>/api/books</code>). Matching a static route is a direct literal string comparison.
         </p>
 
-        <h3 id="dynamic-routes-path-parameters" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="dynamic-routes-path-parameters" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. Dynamic Routes & Path Parameters
         </h3>
-        <p>
+        <p className="text-base">
           A <strong>dynamic route</strong> uses the colon convention (<code>:id</code>) to capture variable segments within the path (e.g., <code>/api/users/:id</code>). Everything in a path arrives as a string, which the handler casts as needed.
         </p>
 
-        <h3 id="query-parameters" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="query-parameters" className="text-lg font-serif font-bold  pt-4 mb-2">
           4. Query Parameters & Pagination
         </h3>
-        <p>
+        <p className="text-base">
           Query parameters (attached after <code>?</code> and joined by <code>&</code>) provide metadata for filtering, sorting, and pagination (e.g., <code>/api/books?page=2&limit=20</code>). Since <code>GET</code> requests carry no body by convention, query parameters are how they ship extra configuration instructions.
         </p>
 
@@ -61,31 +60,31 @@ export function Chapter2() {
           </ul>
         </div>
 
-        <h3 id="nested-routes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="nested-routes" className="text-lg font-serif font-bold  pt-4 mb-2">
           5. Nested Routes & Semantic Hierarchy
         </h3>
-        <p>
+        <p className="text-base">
           REST-style APIs nest resources to express ownership and relationships: <code>/api/users/123/posts/456</code> moves from the users collection, to user 123, to their posts collection, to post 456. Each level narrows the meaning and maps to its own handler.
         </p>
 
-        <h3 id="routing-lifecycle" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="routing-lifecycle" className="text-lg font-serif font-bold  pt-4 mb-2">
           6. The Routing Lifecycle
         </h3>
-        <p>
+        <p className="text-base">
           A request travels through six beats: <strong>Arrive</strong> → <strong>Read</strong> (split path/query) → <strong>Match</strong> (method + route key) → <strong>Extract</strong> (parameters) → <strong>Handler</strong> (business logic / DB) → <strong>Respond</strong>.
         </p>
 
-        <h3 id="versioning-deprecation-and-catch-alls" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="versioning-deprecation-and-catch-alls" className="text-lg font-serif font-bold  pt-4 mb-2">
           7. Versioning, Deprecation & Catch-All Routes
         </h3>
-        <p>
+        <p className="text-base">
           API evolution is handled via route versioning (<code>/api/v1/products</code> vs <code>/api/v2/products</code>) alongside deprecation migration windows. A catch-all route (<code>/*</code>) registered at the very end catches unmatched paths to return a clean <code>404 Not Found</code> response instead of a null response.
                   </p>
 
-                  <h3 id="building-a-router" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                  <h3 id="building-a-router" className="text-lg font-serif font-bold  pt-4 mb-2">
                     8. Building a Router (Worked Python Implementation)
                   </h3>
-                  <p>
+                  <p className="text-base">
                     Below is a clean object-oriented router demonstrating abstraction, inheritance, polymorphism, and encapsulation across request dispatching and parameter extraction:
                   </p>
 
@@ -174,7 +173,7 @@ if __name__ == "__main__":
     print(r.dispatch("GET", "/api/books?page=2").body) # books page 2`}
                   />
 
-                  <h3 id="routing-glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+                  <h3 id="routing-glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
                     Routing Glossary
                   </h3>
                   <div className="overflow-x-auto my-4">

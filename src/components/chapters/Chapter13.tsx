@@ -5,13 +5,12 @@ export function Chapter13() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 13 / Inter-Service Communication</span>
-        <h2 id="grpc-and-inter-service-communication" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="grpc-and-inter-service-communication" className="text-lg font-serif font-bold">
           gRPC & Inter-Service Communication: Protobuf Contracts, HTTP/2 & Streaming
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         A first-principles walkthrough of the RPC framework powering internal microservice fleets at Google, Netflix, and Uber. Covering Protocol Buffers binary serialization, the HTTP/2 multiplexed transport, the four streaming call types, deadlines and metadata propagation, gRPC interceptors, and production resilience.
       </p>
 
@@ -24,17 +23,17 @@ export function Chapter13() {
         </div>
       </div>
 
-      <h3 id="what-grpc-actually-is" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="what-grpc-actually-is" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. What gRPC Actually Is & Why It Exists
       </h3>
-      <p>
+      <p className="text-base">
         gRPC is a framework for calling a function on another machine as if it were local. While REST models resources as nouns, gRPC models operations as verbs (remote procedure calls). It replaces bulky text JSON with compact binary Protocol Buffers and replaces HTTP/1.1 with multiplexed HTTP/2.
       </p>
 
-      <h3 id="protocol-buffers-and-wire-format" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="protocol-buffers-and-wire-format" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Protocol Buffers: Contracts & Wire Format
       </h3>
-      <p>
+      <p className="text-base">
         The <code>.proto</code> file is the single source of truth. Field numbers (e.g., <code>string id = 1;</code>) are the true identity on the wire, not field names. Protobuf encodes data using tiny tags and variable-length integers (varints) without quotes, commas, or field names, resulting in payloads 3-10x smaller than JSON.
       </p>
 

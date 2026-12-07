@@ -5,17 +5,16 @@ export function Chapter23() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 23 / Production</span>
-        <h2 id="message-brokers-and-kafka" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="message-brokers-and-kafka" className="text-lg font-serif font-bold">
           Message Brokers & Kafka: Commit Logs, Partitioning & Event-Driven Architecture
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         Synchronous HTTP request-response architectures tightly couple services. If a downstream microservice experiences latency or outage, the upstream caller blocks, failing catastrophically. <strong>Event-driven architectures</strong> decouple services by introducing asynchronous message brokers.
       </p>
 
-      <p>
+      <p className="text-base">
         Among distributed message streaming platforms, <strong>Apache Kafka</strong> stands as the gold standard for high-throughput, fault-tolerant event streaming. This chapter explores Kafka's immutable commit log architecture, partition distribution, consumer groups, delivery semantics, and the Transactional Outbox pattern.
       </p>
 
@@ -29,21 +28,21 @@ export function Chapter23() {
         </div>
       </div>
 
-      <h3 id="apache-kafka-architecture-commit-logs-and-partitions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="apache-kafka-architecture-commit-logs-and-partitions" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Apache Kafka Architecture: Commit Logs & Partitions
       </h3>
-      <p>
+      <p className="text-base">
         Unlike traditional message queues (RabbitMQ) that delete messages upon acknowledgment, Kafka stores messages in durable, append-only <strong>commit logs</strong> on disk. A topic is split into multiple <strong>partitions</strong> distributed across cluster brokers. Each message within a partition is assigned a sequential ID called an <strong>offset</strong>.
       </p>
 
-      <h3 id="consumer-groups-and-offset-management" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="consumer-groups-and-offset-management" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Consumer Groups & Offset Management
       </h3>
-      <p>
+      <p className="text-base">
         Consumers read data from partitions as part of a <strong>consumer group</strong>. Kafka guarantees that each partition in a topic is consumed by exactly one consumer within a given consumer group, enabling seamless horizontal scaling. If a consumer crashes, Kafka triggers a <strong>rebalance</strong>, reassigning partitions to surviving consumers.
       </p>
 
-      <h3 id="delivery-semantics" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="delivery-semantics" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Message Delivery Semantics
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -52,10 +51,10 @@ export function Chapter23() {
         <li><strong>Exactly-Once (EOS):</strong> Achieved via Kafka transactions and idempotent producers, ensuring messages are processed precisely once without duplication.</li>
       </ul>
 
-      <h3 id="production-implementations-go-and-python" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-go-and-python" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Production Implementations: Kafka Producers in Go and Python
       </h3>
-      <p>
+      <p className="text-base">
         Below are idiomatic Kafka producer snippets in Go and Python.
       </p>
 
@@ -91,7 +90,7 @@ func ProduceEvent(ctx context.Context, brokerAddr, topic string, key, value []by
 }`}
       />
 
-      <p className="mt-4">
+      <p className="mt-4 text-base">
         Python Kafka consumer using `kafka-python`:
       </p>
 
@@ -117,35 +116,35 @@ def consume_events():
         # Process event business logic idempotently`}
       />
 
-      <h3 id="security-considerations" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="security-considerations" className="text-lg font-serif font-bold  pt-4 mb-2">
         5. Security Considerations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>SASL/SSL Authentication & Encryption:</strong> Never expose plaintext Kafka brokers to public networks. Enforce TLS encryption for wire transport and SASL/SCRAM or mTLS authentication.</li>
       </ul>
 
-      <h3 id="performance-trade-offs" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="performance-trade-offs" className="text-lg font-serif font-bold  pt-4 mb-2">
         6. Performance Trade-offs
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Throughput vs Latency:</strong> Kafka batches messages in memory before flushing to disk, maximizing throughput (millions of msgs/sec) at the cost of slight message publication latency.</li>
       </ul>
 
-      <h3 id="failure-modes-and-mitigation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="failure-modes-and-mitigation" className="text-lg font-serif font-bold  pt-4 mb-2">
         7. Failure Modes & Mitigation
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Poison Pill Messages:</strong> A malformed message causes consumer crashes repeatedly in an endless loop. <em>Mitigation:</em> Catch parsing errors, route poisoned messages to a Dead-Letter Queue (DLQ), and commit the offset to continue processing.</li>
       </ul>
 
-      <h3 id="testing-strategies" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="testing-strategies" className="text-lg font-serif font-bold  pt-4 mb-2">
         8. Testing Strategies
       </h3>
-      <p>
+      <p className="text-base">
         Use Testcontainers to spin up ephemeral Kafka brokers during integration testing, validating that event producers correctly publish messages and consumers process them end-to-end.
       </p>
 
-      <h3 id="practical-production-guidance" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="practical-production-guidance" className="text-lg font-serif font-bold  pt-4 mb-2">
         9. Practical Production Guidance
       </h3>
       <Callout type="tip" title="Kafka Production Checklist">
@@ -155,7 +154,7 @@ def consume_events():
         </ul>
       </Callout>
 
-      <h3 id="glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
         10. Glossary
       </h3>
       <dl className="space-y-2 text-sm">
@@ -173,7 +172,7 @@ def consume_events():
         </div>
       </dl>
 
-      <h3 id="review-questions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="review-questions" className="text-lg font-serif font-bold  pt-4 mb-2">
         11. Review Questions
       </h3>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85 text-sm">
@@ -184,7 +183,7 @@ def consume_events():
         <li>What is a poison pill message, and how do Dead-Letter Queues (DLQs) mitigate them?</li>
       </ol>
 
-      <h3 id="references" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="references" className="text-lg font-serif font-bold  pt-4 mb-2">
         12. References & Citations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85 text-sm">

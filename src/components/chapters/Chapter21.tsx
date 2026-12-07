@@ -5,17 +5,16 @@ export function Chapter21() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 21 / Production</span>
-        <h2 id="docker-k8s-and-ci-cd" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="docker-k8s-and-ci-cd" className="text-lg font-serif font-bold">
           Docker, Kubernetes & CI/CD: Containerization, Orchestration & GitOps Pipelines
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         The perennial developer grievance—”it works on my machine”—stems from environment drift: missing system libraries, mismatched kernel versions, or differing configuration files. Containerization solves this by packaging code with its exact runtime dependencies. However, running containers at scale across distributed cloud clusters requires robust orchestration (Kubernetes) and automated deployment pipelines (CI/CD).
       </p>
 
-      <p>
+      <p className="text-base">
         This chapter explores the Linux kernel primitives underlying containers (namespaces and cgroups), Docker multi-stage build patterns for secure minimal images, Kubernetes core objects (Pods, Deployments, Probes), and continuous deployment pipelines.
       </p>
 
@@ -29,10 +28,10 @@ export function Chapter21() {
         </div>
       </div>
 
-      <h3 id="linux-container-primitives-namespaces-and-cgroups" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="linux-container-primitives-namespaces-and-cgroups" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Linux Container Primitives: Namespaces & cgroups
       </h3>
-      <p>
+      <p className="text-base">
         Containers are not lightweight virtual machines; they are standard Linux processes isolated by two core kernel features:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -40,17 +39,17 @@ export function Chapter21() {
         <li><strong>Control Groups (cgroups):</strong> Enforce hard resource boundaries. cgroups limit how much CPU, memory, I/O bandwidth, and network traffic a containerized process can consume, preventing a rogue container from starving the host node.</li>
       </ul>
 
-      <h3 id="docker-multi-stage-builds" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="docker-multi-stage-builds" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Docker Multi-Stage Builds & Image Security
       </h3>
-      <p>
+      <p className="text-base">
         Shipping build toolchains (Go compilers, npm, pip, header files) into production container images bloats image size and introduces massive security attack surfaces. <strong>Multi-stage builds</strong> allow compiling binaries in a heavy builder image and copying only the compiled static binary into a minimal scratch or Alpine base image.
       </p>
 
-      <h3 id="kubernetes-architecture-and-probes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="kubernetes-architecture-and-probes" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Kubernetes Architecture & Health Probes
       </h3>
-      <p>
+      <p className="text-base">
         Kubernetes orchestrates containerized workloads across server clusters. Key objects include:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -60,10 +59,10 @@ export function Chapter21() {
         <li><strong>Probes:</strong> Liveness (restarts dead containers), Readiness (stops routing traffic to pods that aren't ready), and Startup (protects slow-starting legacy apps).</li>
       </ul>
 
-      <h3 id="production-implementations-dockerfile-and-kubernetes-yaml" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-dockerfile-and-kubernetes-yaml" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Production Implementations: Dockerfile & Kubernetes Deployment YAML
       </h3>
-      <p>
+      <p className="text-base">
         Below is a production-grade Docker multi-stage build and a Kubernetes deployment manifest with health probes.
       </p>
 
@@ -87,7 +86,7 @@ USER 10001:10001
 CMD ["/bin/server"]`}
       />
 
-      <p className="mt-4">
+      <p className="mt-4 text-base">
         Kubernetes Deployment manifest with probes:
       </p>
 
@@ -134,35 +133,35 @@ spec:
           periodSeconds: 5`}
       />
 
-      <h3 id="security-considerations" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="security-considerations" className="text-lg font-serif font-bold  pt-4 mb-2">
         5. Security Considerations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Non-Root Containers:</strong> Never run container processes as root (`USER 10001`). If an attacker exploits a remote code execution vulnerability, root container privileges allow container breakout to the underlying host kernel.</li>
       </ul>
 
-      <h3 id="performance-trade-offs" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="performance-trade-offs" className="text-lg font-serif font-bold  pt-4 mb-2">
         6. Performance Trade-offs
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Resource Limits vs CPU Throttling:</strong> Over-restricting CPU limits in Kubernetes can cause severe CFS (Completely Fair Scheduler) throttling latency spikes. Always load-test resource requests and limits.</li>
       </ul>
 
-      <h3 id="failure-modes-and-mitigation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="failure-modes-and-mitigation" className="text-lg font-serif font-bold  pt-4 mb-2">
         7. Failure Modes & Mitigation
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>CrashLoopBackOff Due to Misconfigured Probes:</strong> If readiness probes test an endpoint before database connection pools initialize, Kubernetes kills the pod in an endless loop. <em>Mitigation:</em> Use startup probes with longer initial delays.</li>
       </ul>
 
-      <h3 id="testing-strategies" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="testing-strategies" className="text-lg font-serif font-bold  pt-4 mb-2">
         8. Testing Strategies
       </h3>
-      <p>
+      <p className="text-base">
         Validate container images in CI/CD using vulnerability scanners (Trivy, Grype) to check base OS layers and pinned package dependencies for CVEs before pushing to production container registries.
       </p>
 
-      <h3 id="practical-production-guidance" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="practical-production-guidance" className="text-lg font-serif font-bold  pt-4 mb-2">
         9. Practical Production Guidance
       </h3>
       <Callout type="tip" title="Kubernetes Production Best Practices">
@@ -172,7 +171,7 @@ spec:
         </ul>
       </Callout>
 
-      <h3 id="glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
         10. Glossary
       </h3>
       <dl className="space-y-2 text-sm">
@@ -190,7 +189,7 @@ spec:
         </div>
       </dl>
 
-      <h3 id="review-questions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="review-questions" className="text-lg font-serif font-bold  pt-4 mb-2">
         11. Review Questions
       </h3>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85 text-sm">
@@ -201,7 +200,7 @@ spec:
         <li>How does CPU throttling occur when Kubernetes container resource limits are set too aggressively?</li>
       </ol>
 
-      <h3 id="references" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="references" className="text-lg font-serif font-bold  pt-4 mb-2">
         12. References & Citations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85 text-sm">

@@ -6,12 +6,11 @@ export function Chapter3() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 03 / Foundations</span>
-          <h2 id="serialization-the-shared-language-of-machines" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="serialization-the-shared-language-of-machines" className="text-lg font-serif font-bold">
             Serialization: The Shared Language of Machines
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           A JavaScript client and a Rust/Go server have nothing in common at the level of data types. Serialization is how they talk anyway: both convert their native data to and from one agreed format for the trip across the network. This manual covers the language barrier, the common standard, text vs binary formats, JSON in depth, the OSI mental model, the end-to-end workflow, and an object-oriented Python implementation.
         </p>
 
@@ -25,31 +24,31 @@ export function Chapter3() {
           </div>
         </div>
 
-        <h3 id="the-language-barrier" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="the-language-barrier" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. The Language Barrier
         </h3>
-        <p>
+        <p className="text-base">
           A JavaScript frontend (loose, dynamic types) communicating with a Rust or Go backend (strict, compiled types) cannot natively understand each other's in-memory data structures. They need a universal language for the trip across the network.
         </p>
 
-        <h3 id="serialize--deserialize" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="serialize--deserialize" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. Serialize & Deserialize
         </h3>
-        <p>
+        <p className="text-base">
           <strong>Serialization</strong> converts native objects or structs into a common format (like JSON text) before transmission. <strong>Deserialization</strong> takes that format on the receiving end and parses it back into the target machine's native data structures.
         </p>
 
-        <h3 id="agreeing-on-a-common-standard" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="agreeing-on-a-common-standard" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. Agreeing on a Common Standard
         </h3>
-        <p>
+        <p className="text-base">
           A format/standard is simply an agreed set of rules describing how data must be written. With both sides promising to send and receive data shaped like the agreed standard, cross-language communication becomes seamless.
         </p>
 
-        <h3 id="text-based-vs-binary-formats" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="text-based-vs-binary-formats" className="text-lg font-serif font-bold  pt-4 mb-2">
           4. Text-Based vs Binary Formats
         </h3>
-        <p>
+        <p className="text-base">
           Serialization standards fall into two primary families:
         </p>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -57,14 +56,14 @@ export function Chapter3() {
           <li><strong>Binary Formats:</strong> Compiled into raw binary for compact, highly efficient transmission (Protocol Buffers, Avro). Not meant to be read by eye.</li>
         </ul>
 
-        <h3 id="json-the-industry-standard" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="json-the-industry-standard" className="text-lg font-serif font-bold  pt-4 mb-2">
           5. JSON: The Industry Standard
         </h3>
-        <p>
+        <p className="text-base">
           For traditional HTTP REST APIs, <strong>JSON</strong> (JavaScript Object Notation) is the default choice (~80% of communication). It is human-readable and maps cleanly onto fundamental data types across all programming languages.
         </p>
 
-        <h3 id="json-syntax-rules" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="json-syntax-rules" className="text-lg font-serif font-bold  pt-4 mb-2">
           6. JSON Syntax Rules
         </h3>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -74,24 +73,24 @@ export function Chapter3() {
           <li>Nested objects follow the exact same rules recursively.</li>
         </ul>
 
-        <h3 id="the-osi-mental-model" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="the-osi-mental-model" className="text-lg font-serif font-bold  pt-4 mb-2">
           7. The OSI Mental Model
         </h3>
-        <p>
+        <p className="text-base">
           As a backend engineer, you live almost entirely at the <strong>application layer</strong> (handling JSON). Below your code, the network stack transforms JSON into data frames, IP packets, and finally physical bits (0s and 1s) sent as electrical or optical signals across the wire, before reassembling it back into identical JSON on the receiving end.
         </p>
 
-        <h3 id="the-end-to-end-workflow" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="the-end-to-end-workflow" className="text-lg font-serif font-bold  pt-4 mb-2">
           8. The End-to-End Workflow
         </h3>
-        <p>
+        <p className="text-base">
           The complete round-trip involves four conversions per request/response cycle: Client gathers input → serializes to JSON → transmits over network → Server deserializes JSON to native struct → executes business logic → serializes response to JSON → transmits back → Client deserializes JSON to update UI.
         </p>
 
-        <h3 id="serialization-in-code" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="serialization-in-code" className="text-lg font-serif font-bold  pt-4 mb-2">
           9. Serialization in Code (Worked Python Implementation)
         </h3>
-        <p>
+        <p className="text-base">
           Below is a clean object-oriented Python implementation demonstrating Abstraction (Abstract Base Class contract), Inheritance, Polymorphism, and Encapsulation (keeping secrets like passwords off the wire):
         </p>
 
@@ -154,7 +153,7 @@ if __name__ == "__main__":
     print(data["name"], data["address"]["country"])  # Lin IN`}
         />
 
-        <h3 id="serialization-glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="serialization-glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
           Serialization Glossary
         </h3>
         <div className="overflow-x-auto my-4">

@@ -5,17 +5,16 @@ export function Chapter20() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 20 / Resilience</span>
-        <h2 id="concurrency-and-parallelism" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="concurrency-and-parallelism" className="text-lg font-serif font-bold">
           Concurrency & Parallelism: Green Threads, Event Loops, Mutexes & Deadlocks
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         Modern backend services handle tens of thousands of simultaneous requests. Network I/O is notoriously slow; waiting for a database query or external API call to return takes millions of CPU cycles. If a server dedicated one heavyweight OS thread per connection (the classic Apache prefork model), memory would exhaust within a few thousand requests due to per-thread stack allocations (typically 1MB to 2MB each).
       </p>
 
-      <p>
+      <p className="text-base">
         Understanding concurrency models—operating system threads, cooperative green threads (Go goroutines), and asynchronous event loops (Node.js, Python asyncio)—along with synchronization primitives (mutexes, semaphores, channels) and deadlocks (Coffman conditions) is essential for writing high-throughput, bug-free backend code.
       </p>
 
@@ -29,10 +28,10 @@ export function Chapter20() {
         </div>
       </div>
 
-      <h3 id="concurrency-vs-parallelism" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="concurrency-vs-parallelism" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Concurrency vs Parallelism
       </h3>
-      <p>
+      <p className="text-base">
         While often used interchangeably, they describe distinct concepts:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -40,7 +39,7 @@ export function Chapter20() {
         <li><strong>Parallelism</strong> is about <em>execution</em>: doing lots of things at the exact same physical instant across multiple CPU cores.</li>
       </ul>
 
-      <h3 id="concurrency-models-threads-green-threads-and-event-loops" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="concurrency-models-threads-green-threads-and-event-loops" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Concurrency Models: Threads, Green Threads & Event Loops
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -49,10 +48,10 @@ export function Chapter20() {
         <li><strong>Event Loops (Python Asyncio / Node.js):</strong> Single-threaded execution loop powered by kernel notification facilities (`epoll` on Linux, `kqueue` on macOS). I/O operations are non-blocking; callbacks or async/await syntax resume execution when data arrives.</li>
       </ul>
 
-      <h3 id="synchronization-and-deadlocks" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="synchronization-and-deadlocks" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Race Conditions, Mutexes & Coffman Deadlock Conditions
       </h3>
-      <p>
+      <p className="text-base">
         When multiple concurrent threads or goroutines access shared memory without synchronization, <strong>race conditions</strong> corrupt data state. Mutexes (Mutual Exclusion locks) and channels protect critical sections. However, improper locking leads to <strong>deadlocks</strong>, which occur when four Coffman conditions are met simultaneously:
       </p>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85">
@@ -62,10 +61,10 @@ export function Chapter20() {
         <li><strong>Circular Wait:</strong> A closed chain of threads exists, where each thread holds one resource needed by the next thread in the chain.</li>
       </ol>
 
-      <h3 id="production-implementations-go-and-python" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-go-and-python" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Production Implementations: Worker Pools & Mutexes in Go and Python
       </h3>
-      <p>
+      <p className="text-base">
         Below is an idiomatic Go worker pool implementation using channels and a Python asyncio bounded concurrency semaphore.
       </p>
 
@@ -99,7 +98,7 @@ func Worker(ctx context.Context, id int, jobs <-chan int, results chan<- int, wg
 }`}
       />
 
-      <p className="mt-4">
+      <p className="mt-4 text-base">
         Python asyncio bounded semaphore:
       </p>
 
@@ -125,35 +124,35 @@ if __name__ == "__main__":
     asyncio.run(main())`}
       />
 
-      <h3 id="security-considerations" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="security-considerations" className="text-lg font-serif font-bold  pt-4 mb-2">
         5. Security Considerations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Resource Exhaustion via Unbounded Concurrency:</strong> Allowing clients to trigger unlimited concurrent async tasks or goroutines can lead to thread exhaustion, memory overflow, and denial of service (DoS). Always use semaphores or bounded worker pools.</li>
       </ul>
 
-      <h3 id="performance-trade-offs" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="performance-trade-offs" className="text-lg font-serif font-bold  pt-4 mb-2">
         6. Performance Trade-offs
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Green Threads vs OS Threads:</strong> Green threads minimize memory footprint and context-switch overhead but add runtime scheduler complexity. Event loops excel at I/O-bound workloads but stall if CPU-heavy tasks block the single event loop thread.</li>
       </ul>
 
-      <h3 id="failure-modes-and-mitigation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="failure-modes-and-mitigation" className="text-lg font-serif font-bold  pt-4 mb-2">
         7. Failure Modes & Mitigation
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Goroutine / Task Leaks:</strong> Spawning background goroutines that block indefinitely on unbuffered channels without cancellation contexts causes permanent memory leaks. <em>Mitigation:</em> Always use `context.Context` and ensure channels have capacity or receivers.</li>
       </ul>
 
-      <h3 id="testing-strategies" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="testing-strategies" className="text-lg font-serif font-bold  pt-4 mb-2">
         8. Testing Strategies
       </h3>
-      <p>
+      <p className="text-base">
         Run tests with race detector flags enabled (`go test -race ./...`) in CI/CD pipelines to catch subtle concurrent memory data races deterministically.
       </p>
 
-      <h3 id="practical-production-guidance" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="practical-production-guidance" className="text-lg font-serif font-bold  pt-4 mb-2">
         9. Practical Production Guidance
       </h3>
       <Callout type="tip" title="Concurrency Best Practices">
@@ -163,7 +162,7 @@ if __name__ == "__main__":
         </ul>
       </Callout>
 
-      <h3 id="glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
         10. Glossary
       </h3>
       <dl className="space-y-2 text-sm">
@@ -181,7 +180,7 @@ if __name__ == "__main__":
         </div>
       </dl>
 
-      <h3 id="review-questions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="review-questions" className="text-lg font-serif font-bold  pt-4 mb-2">
         11. Review Questions
       </h3>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85 text-sm">
@@ -192,7 +191,7 @@ if __name__ == "__main__":
         <li>How does the Go race detector (`-race`) identify concurrent memory hazards at runtime?</li>
       </ol>
 
-      <h3 id="references" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="references" className="text-lg font-serif font-bold  pt-4 mb-2">
         12. References & Citations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85 text-sm">

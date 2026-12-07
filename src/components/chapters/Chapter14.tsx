@@ -5,13 +5,12 @@ export function Chapter14() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 14 / Architecture & Ops</span>
-        <h2 id="configuration-management" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="configuration-management" className="text-lg font-serif font-bold">
           Configuration Management: The DNA of Your Application
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         A first-principles walkthrough of how the same application code behaves differently across environments without ever touching the codebase. Covering the full scope of configuration (beyond just secrets), storage sources (env vars, YAML, cloud secrets managers), environment-specific priorities, and why failing fast with strict validation at boot is non-negotiable.
       </p>
 
@@ -24,10 +23,10 @@ export function Chapter14() {
         </div>
       </div>
 
-      <h3 id="what-is-config-management" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="what-is-config-management" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. What is Configuration Management? (The DNA Analogy)
       </h3>
-      <p>
+      <p className="text-base">
         Configuration is the DNA of your application. It decides how your code runs in different environments. A common misconception is that config management is only about secrets and database URLs. In reality, it covers bootstrap sequences, external service integrations, log destinations, metrics endpoints, and feature flags.
       </p>
 

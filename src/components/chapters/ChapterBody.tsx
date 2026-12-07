@@ -13,14 +13,14 @@ export function ChapterBody({ chapter }: ChapterBodyProps) {
         {chapter.abstract}
       </Callout>
 
-      <h2 id="why-it-exists" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
+      <h2 id="why-it-exists" className="text-lg font-serif font-bold  pt-4 mb-3">
         1. Why It Exists
       </h2>
-      <p>
+      <p className="text-base">
         {chapter.whyItExists}
       </p>
 
-      <h2 id="key-concepts" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
+      <h2 id="key-concepts" className="text-lg font-serif font-bold  pt-4 mb-3">
         2. Key Concepts & Mechanics
       </h2>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -33,7 +33,7 @@ export function ChapterBody({ chapter }: ChapterBodyProps) {
 
       {chapter.codeSnippet && (
         <>
-          <h2 id="implementation" className="text-2xl font-serif font-bold text-foreground pt-4 mb-3">
+          <h2 id="implementation" className="text-lg font-serif font-bold  pt-4 mb-3">
             3. Worked Implementation ({chapter.languages.join(" · ")})
           </h2>
           <CodeBlock

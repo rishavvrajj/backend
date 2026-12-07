@@ -5,17 +5,16 @@ export function Chapter16() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 16 / Resilience</span>
-        <h2 id="graceful-shutdown" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="graceful-shutdown" className="text-lg font-serif font-bold">
           Graceful Shutdown: Teaching Your Backend Good Manners
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         In distributed systems and cloud-native deployments, processes are ephemeral. Kubernetes pods scale up and down, load balancers drain nodes during rolling updates, and autoscalers terminate idle instances. When an orchestrator decides to stop your backend server, it does not politely wait for ongoing HTTP requests to finish; it sends a POSIX termination signal (<code>SIGTERM</code>) and starts a countdown timer (typically 30 seconds) before sending a fatal <code>SIGKILL</code>.
       </p>
 
-      <p>
+      <p className="text-base">
         If your application ignores signals or aborts execution immediately, every active client request in flight at that exact millisecond fails with a connection reset error (<code>ECONNRESET</code>), database transactions are left hanging in an indeterminate state, and connection pools corrupt internal socket states. <strong>Graceful shutdown</strong> is the engineering discipline of intercepting termination signals, rejecting new incoming traffic while actively draining in-flight requests, closing downstream connections in correct reverse order (LIFO), and exiting with zero data loss or dropped client connections.
       </p>
 
@@ -29,10 +28,10 @@ export function Chapter16() {
         </div>
       </div>
 
-      <h3 id="signal-trapping-and-os-primitives" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="signal-trapping-and-os-primitives" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Signal Trapping & Operating System Primitives
       </h3>
-      <p>
+      <p className="text-base">
         Unix and Linux operating systems communicate process lifecycle events through signals. For backend developers, two signals are paramount:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -40,10 +39,10 @@ export function Chapter16() {
         <li><code>SIGTERM</code> (Signal Terminate, default kill signal): Sent by container runtimes like Docker, systemd, and Kubernetes to request clean process termination. Unlike <code>SIGKILL</code> (Signal 9), <code>SIGTERM</code> can be caught, handled, and ignored by application code.</li>
       </ul>
 
-      <h3 id="production-implementations-go-and-python" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-go-and-python" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Production Implementations: Go & Python
       </h3>
-      <p>
+      <p className="text-base">
         Below are idiomatic, production-ready implementations of graceful shutdown in Go and Python.
       </p>
 

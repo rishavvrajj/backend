@@ -6,12 +6,11 @@ export function Chapter5() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 05 / Foundations</span>
-          <h2 id="validations-and-transformations" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="validations-and-transformations" className="text-lg font-serif font-bold">
             Validations & Transformations: The Front Door of Every API
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           A first-principles walkthrough of the gate every piece of client data passes through before any business logic runs. Why validation exists, where it lives in the three-layer stack, how the 500 vs 400 error story plays out, the four flavors of validation, transformations (casting and normalization), and why frontend validation can never replace backend security.
         </p>
 
@@ -23,14 +22,14 @@ export function Chapter5() {
           </div>
         </div>
 
-        <h3 id="what-they-are-why-they-exist" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="what-they-are-why-they-exist" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. What They Are & Why They Exist
         </h3>
-        <p>
+        <p className="text-base">
           Validation answers <em>"is this data in the exact format my API expects?"</em> Transformation answers <em>"how do I reshape this data into the format my service layer wants?"</em> They run together at the front door before anything important happens.
         </p>
 
-        <h3 id="where-it-lives-three-layers" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="where-it-lives-three-layers" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. Where It Lives: The Three Layers
         </h3>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -39,17 +38,17 @@ export function Chapter5() {
           <li><strong>Controller Layer:</strong> The HTTP entry point. Owns status codes, response shapes, and crucially, <strong>validations and transformations</strong>.</li>
         </ul>
 
-        <h3 id="the-500-vs-400-story" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="the-500-vs-400-story" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. Why It Is Critical: The 500 vs 400 Story
         </h3>
-        <p>
+        <p className="text-base">
           Without validation, sending invalid input (e.g. sending a number where text is expected) sails down to the database, causing a DB type mismatch that results in an unhelpful <strong>500 Internal Server Error</strong>. With validation at the gate, the server catches the error instantly and returns an actionable <strong>400 Bad Request</strong> before ever waking the database.
         </p>
 
-        <h3 id="inside-the-pipeline-step-by-step" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="inside-the-pipeline-step-by-step" className="text-lg font-serif font-bold  pt-4 mb-2">
           4. Inside the Pipeline: Step by Step
         </h3>
-        <p>
+        <p className="text-base">
           A robust validation pipeline processes fields in strict layers:
         </p>
         <ol className="list-decimal pl-6 space-y-2 text-foreground/85">
@@ -61,8 +60,7 @@ export function Chapter5() {
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part II / The Four Flavors</span>
-          <h2 id="the-four-types-of-validation" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="the-four-types-of-validation" className="text-lg font-serif font-bold">
             The Four Flavors of Validation
           </h2>
         </div>
@@ -76,12 +74,11 @@ export function Chapter5() {
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part III / Transformation & Pipelines</span>
-          <h2 id="transformation-casting-and-normalization" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="transformation-casting-and-normalization" className="text-lg font-serif font-bold">
             Transformation as Casting & Normalization
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Query parameters always arrive as strings by default (e.g., <code>?page=2</code> arrives as <code>"page": "2"</code>). <strong>Transformation as casting</strong> forces strings into real integers before numeric validation runs. <strong>Transformation as normalization</strong> cleans up data after validation (e.g., lowercasing emails, stripping whitespace, adding country code prefixes to phone numbers).
         </p>
 
@@ -110,16 +107,15 @@ def create_book_endpoint(body: CreateBook):
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part IV / The Golden Rule</span>
-          <h2 id="frontend-vs-backend-validation" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="frontend-vs-backend-validation" className="text-lg font-serif font-bold">
             Frontend UX vs. Backend Security
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Frontend validation is for <strong>user experience</strong> (instant feedback as the user types). Backend validation is for <strong>security and data integrity</strong>. Because APIs can be called directly via Postman, curl, or mobile apps without any frontend, backend validation is mandatory and can never be skippable.
         </p>
 
-        <h3 id="validation-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="validation-cheat-sheet" className="text-lg font-serif font-bold  pt-4 mb-2">
           Validation & Transformation Cheat-Sheet
         </h3>
         <div className="overflow-x-auto my-4">

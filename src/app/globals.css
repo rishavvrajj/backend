@@ -15,6 +15,9 @@
   --accent-amber: #D97706;
   --code-bg: #18181B;
   --code-fg: #F4F4F5;
+  --motion-dur-fast: .12s;
+  --motion-dur-slow: .32s;
+  --motion-ease-out: cubic-bezier(0, 0, .2, 1);
 }
 
 .dark {
@@ -32,6 +35,9 @@
   --accent-amber: #CE9178;
   --code-bg: #1E1E1E;
   --code-fg: #D4D4D4;
+  --motion-dur-fast: .12s;
+  --motion-dur-slow: .32s;
+  --motion-ease-out: cubic-bezier(0, 0, .2, 1);
 }
 
 @theme inline {
@@ -65,6 +71,21 @@ html {
 /* Editorial typography */
 .editorial-title {
   letter-spacing: -0.03em;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-size: 1rem;
+  line-height: 1.75;
+  letter-spacing: -0.011em;
+}
+
+::selection {
+  background-color: var(--primary);
+  color: #FFFFFF;
 }
 
 /* Back button exit animation */

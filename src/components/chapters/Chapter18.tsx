@@ -5,17 +5,16 @@ export function Chapter18() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 18 / Resilience</span>
-        <h2 id="scaling-and-performance-part-1" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="scaling-and-performance-part-1" className="text-lg font-serif font-bold">
           Scaling & Performance (Part 1): Load Balancing, Connection Pools & Latency Percentiles
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         Performance optimization without empirical measurement is pure guesswork. When a backend system slows under load, engineers often blame hardware or language speed while overlooking architectural bottlenecks: unindexed database queries, bloated connection pools, tail latency spikes, or poorly distributed load balancers.
       </p>
 
-      <p>
+      <p className="text-base">
         This chapter establishes first-principles rigor around backend performance. We examine why arithmetic mean latency is misleading, how load balancers distribute traffic, how to size database connection pools using Little&apos;s Law, and how to eliminate the infamous N+1 query antipattern.
       </p>
 
@@ -29,17 +28,17 @@ export function Chapter18() {
         </div>
       </div>
 
-      <h3 id="why-averages-lie-latency-percentiles" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="why-averages-lie-latency-percentiles" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Why Averages Lie: Latency Percentiles (p50, p99, p99.9)
       </h3>
-      <p>
+      <p className="text-base">
         If your server handles 10,000 requests, 9,999 of which take 5ms, but 1 request takes 10 seconds due to a garbage collection pause or database lock wait, the arithmetic mean latency is misleading. To management, averages look pristine. But to the user whose request hit that tail latency, the app is completely broken.
       </p>
 
-      <h3 id="database-connection-pool-tuning" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="database-connection-pool-tuning" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Database Connection Pool Tuning & Little&apos;s Law
       </h3>
-      <p>
+      <p className="text-base">
         Opening a fresh TCP connection and performing a TLS handshake plus database authentication for every HTTP request adds 10–50ms of latency and exhausts database file descriptors. Connection pools maintain a set of open, reusable sockets.
       </p>
 

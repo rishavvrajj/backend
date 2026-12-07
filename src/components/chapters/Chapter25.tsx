@@ -5,17 +5,16 @@ export function Chapter25() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 25 / Production</span>
-        <h2 id="openapi-and-docs" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="openapi-and-docs" className="text-lg font-serif font-bold">
           OpenAPI & Docs: Specification-Driven Development, SDK Generation & Portals
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         An undocumented API is a rumor, not an interface. In traditional software workflows, backend developers write code and write prose documentation manually in wikis or README files. Prose documentation inevitably drifts from actual implementation, leading to broken client integrations, mismatched parameter types, and endless cross-team friction.
       </p>
 
-      <p>
+      <p className="text-base">
         <strong>OpenAPI 3.1</strong> transforms API documentation into a machine-readable specification that serves as the single source of truth. This chapter explores specification-first versus code-first development workflows, automated client SDK generation, contract validation, and interactive developer portals.
       </p>
 
@@ -29,7 +28,7 @@ export function Chapter25() {
         </div>
       </div>
 
-      <h3 id="specification-first-vs-code-first" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="specification-first-vs-code-first" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Specification-First vs Code-First Workflows
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -37,10 +36,10 @@ export function Chapter25() {
         <li><strong>Specification-First:</strong> Writing the OpenAPI YAML contract first, reviewing it with stakeholders and frontend teams, and then auto-generating server stubs and client SDKs. Ideal for public enterprise APIs.</li>
       </ul>
 
-      <h3 id="production-implementations-openapi-yaml-and-fastapi" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-openapi-yaml-and-fastapi" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Production Implementations: OpenAPI Specification & FastAPI
       </h3>
-      <p>
+      <p className="text-base">
         Below is an OpenAPI 3.1 specification snippet and an automated FastAPI implementation.
       </p>
 
@@ -90,7 +89,7 @@ components:
           type: string`}
       />
 
-      <p className="mt-4">
+      <p className="mt-4 text-base">
         FastAPI automated OpenAPI generation:
       </p>
 
@@ -120,35 +119,35 @@ def create_user(payload: CreateUserRequest):
     return {"id": "usr_992811", "username": payload.username}`}
       />
 
-      <h3 id="security-considerations" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="security-considerations" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Security Considerations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Exposing Internal Endpoints:</strong> Ensure administrative or internal debugging endpoints are excluded from public OpenAPI spec exports.</li>
       </ul>
 
-      <h3 id="performance-trade-offs" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="performance-trade-offs" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Performance Trade-offs
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li>Runtime schema validation adds slight CPU overhead per request, which is negligible compared to database I/O and essential for type safety.</li>
       </ul>
 
-      <h3 id="failure-modes-and-mitigation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="failure-modes-and-mitigation" className="text-lg font-serif font-bold  pt-4 mb-2">
         5. Failure Modes & Mitigation
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Documentation Drift:</strong> Manual OpenAPI specs become outdated instantly when code changes. <em>Mitigation:</em> Automate spec generation in CI/CD pipelines directly from code or enforce spec validation tests.</li>
       </ul>
 
-      <h3 id="testing-strategies" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="testing-strategies" className="text-lg font-serif font-bold  pt-4 mb-2">
         6. Testing Strategies
       </h3>
-      <p>
+      <p className="text-base">
         Validate OpenAPI specs in CI/CD pipelines using linters (Redocly CLI, Spectral) to ensure adherence to naming conventions, descriptions, and schema completeness.
       </p>
 
-      <h3 id="practical-production-guidance" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="practical-production-guidance" className="text-lg font-serif font-bold  pt-4 mb-2">
         7. Practical Production Guidance
       </h3>
       <Callout type="tip" title="OpenAPI Production Best Practices">
@@ -158,7 +157,7 @@ def create_user(payload: CreateUserRequest):
         </ul>
       </Callout>
 
-      <h3 id="glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
         8. Glossary
       </h3>
       <dl className="space-y-2 text-sm">
@@ -172,7 +171,7 @@ def create_user(payload: CreateUserRequest):
         </div>
       </dl>
 
-      <h3 id="review-questions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="review-questions" className="text-lg font-serif font-bold  pt-4 mb-2">
         9. Review Questions
       </h3>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85 text-sm">
@@ -183,7 +182,7 @@ def create_user(payload: CreateUserRequest):
         <li>Why is runtime schema validation critical for preventing injection and malformed payloads?</li>
       </ol>
 
-      <h3 id="references" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="references" className="text-lg font-serif font-bold  pt-4 mb-2">
         10. References & Citations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85 text-sm">

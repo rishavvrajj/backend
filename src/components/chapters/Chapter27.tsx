@@ -5,17 +5,16 @@ export function Chapter27() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 27 / Capstone</span>
-        <h2 id="url-shortener-system-design" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="url-shortener-system-design" className="text-lg font-serif font-bold">
           URL Shortener System Design (Capstone): Scaling to Millions of Redirects per Second
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         Our capstone chapter synthesizes all 26 preceding chapters into a real-world, end-to-end system design problem: building a scalable URL shortener (like TinyURL or Bitly) capable of handling millions of short-link redirects per second with ultra-low latency.
       </p>
 
-      <p>
+      <p className="text-base">
         We integrate capacity estimation, Base62 encoding algorithms, distributed unique ID generation (Snowflake IDs), Redis caching tiering, database sharding, and high-availability HTTP routing into a cohesive, production-ready architecture.
       </p>
 
@@ -29,10 +28,10 @@ export function Chapter27() {
         </div>
       </div>
 
-      <h3 id="capacity-estimation-and-qps" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="capacity-estimation-and-qps" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Capacity Estimation & QPS Calculations
       </h3>
-      <p>
+      <p className="text-base">
         System design begins with rigorous back-of-the-envelope estimations:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -41,17 +40,17 @@ export function Chapter27() {
         <li><strong>Storage Estimation (5 Years):</strong> 100M URLs/month * 60 months = 6 billion URLs. At 500 bytes per record $\approx$ 3 TB of total database storage.</li>
       </ul>
 
-      <h3 id="encoding-strategies-base62-vs-hashing" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="encoding-strategies-base62-vs-hashing" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Encoding Strategies: Base62 vs Cryptographic Hashing
       </h3>
-      <p>
+      <p className="text-base">
         To convert a unique numeric ID into a compact short URL string (e.g., `https://sho.rt/3f8k2`), we use <strong>Base62 encoding</strong> (`a-z`, `A-Z`, `0-9`). Base62 avoids ambiguous characters like `0` and `O`.
       </p>
 
-      <h3 id="production-implementations-go-base62-encoder" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-go-base62-encoder" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Production Implementation: Go Base62 Encoder
       </h3>
-      <p>
+      <p className="text-base">
         Below is an idiomatic Go implementation of Base62 encoding and decoding.
       </p>
 
@@ -92,10 +91,10 @@ func DecodeBase62(s string) (uint64, error) {
 }`}
       />
 
-      <h3 id="caching-and-high-availability-architecture" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="caching-and-high-availability-architecture" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Caching and High-Availability Architecture
       </h3>
-      <p>
+      <p className="text-base">
         Because redirects account for 99% of traffic, putting a Redis caching tier in front of the database is mandatory. When a user requests `/3f8k2`:
       </p>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85">
@@ -103,35 +102,35 @@ func DecodeBase62(s string) (uint64, error) {
         <li>If cache miss, query sharded database, populate Redis cache, and return HTTP 301.</li>
       </ol>
 
-      <h3 id="security-considerations" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="security-considerations" className="text-lg font-serif font-bold  pt-4 mb-2">
         5. Security Considerations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Phishing & Malware Protection:</strong> Integrate URL reputation checking APIs (Google Safe Browsing) during short-link creation to block malicious redirect destinations.</li>
       </ul>
 
-      <h3 id="performance-trade-offs" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="performance-trade-offs" className="text-lg font-serif font-bold  pt-4 mb-2">
         6. Performance Trade-offs
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li>HTTP 301 (Permanent Redirect) allows browsers to cache redirects locally, offloading future traffic entirely from the backend. HTTP 302 (Temporary Redirect) ensures analytics counters log every click accurately.</li>
       </ul>
 
-      <h3 id="failure-modes-and-mitigation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="failure-modes-and-mitigation" className="text-lg font-serif font-bold  pt-4 mb-2">
         7. Failure Modes & Mitigation
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Redis Cache Outage:</strong> If Redis fails, 20,000 QPS hits the database directly, causing connection exhaustion. <em>Mitigation:</em> Use Redis cluster replication with automatic failover and circuit breakers.</li>
       </ul>
 
-      <h3 id="testing-strategies" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="testing-strategies" className="text-lg font-serif font-bold  pt-4 mb-2">
         8. Testing Strategies
       </h3>
-      <p>
+      <p className="text-base">
         Perform end-to-end integration tests using Testcontainers (PostgreSQL + Redis) verifying redirect flows, cache population, expiration TTLs, and collision handling.
       </p>
 
-      <h3 id="practical-production-guidance" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="practical-production-guidance" className="text-lg font-serif font-bold  pt-4 mb-2">
         9. Practical Production Guidance
       </h3>
       <Callout type="tip" title="Capstone Production Checklist">
@@ -141,7 +140,7 @@ func DecodeBase62(s string) (uint64, error) {
         </ul>
       </Callout>
 
-      <h3 id="glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
         10. Glossary
       </h3>
       <dl className="space-y-2 text-sm">
@@ -155,7 +154,7 @@ func DecodeBase62(s string) (uint64, error) {
         </div>
       </dl>
 
-      <h3 id="review-questions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="review-questions" className="text-lg font-serif font-bold  pt-4 mb-2">
         11. Review Questions
       </h3>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85 text-sm">
@@ -166,7 +165,7 @@ func DecodeBase62(s string) (uint64, error) {
         <li>How do distributed unique ID generators (like Snowflake IDs) prevent ID collisions across clustered microservices?</li>
       </ol>
 
-      <h3 id="references" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="references" className="text-lg font-serif font-bold  pt-4 mb-2">
         12. References & Citations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85 text-sm">

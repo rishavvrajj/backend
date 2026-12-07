@@ -6,12 +6,11 @@ export function Chapter7() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 07 / API Design</span>
-          <h2 id="api-design-rest" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="api-design-rest" className="text-lg font-serif font-bold">
             API Design (REST): Resources, Methods, Versioning & Error Contracts
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           REST isn't a technology you install; it's a set of agreements that let millions of clients and servers interoperate without coordination. This chapter takes REST apart, rebuilds it from Roy Fielding's architectural constraints, and turns every fuzzy design question into a concrete rule.
         </p>
 
@@ -24,14 +23,14 @@ export function Chapter7() {
           </div>
         </div>
 
-        <h3 id="what-rest-actually-is" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="what-rest-actually-is" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. What REST Actually Is
         </h3>
-        <p>
+        <p className="text-base">
           Coined by Roy Fielding in his 2000 PhD dissertation, REST defines constraints to keep web architectures scalable. The two most vital constraints in practice are <strong>Statelessness</strong> (each request carries all necessary context; servers hold no session memory) and <strong>Layered System</strong> (enabling CDNs, load balancers, and reverse proxies).
         </p>
 
-        <h3 id="anatomy-of-a-route" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="anatomy-of-a-route" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. Anatomy of a Route & Resource Naming
         </h3>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -40,10 +39,10 @@ export function Chapter7() {
           <li><strong>Slashes mean hierarchy:</strong> Express ownership relationships (e.g. <code>/organizations/123/projects</code>).</li>
         </ul>
 
-        <h3 id="methods-and-idempotency" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="methods-and-idempotency" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. Methods & Idempotency
         </h3>
-        <p>
+        <p className="text-base">
           Methods express intent and define retry safety. An operation is <strong>idempotent</strong> if executing it multiple times leaves the server in the same final state.
         </p>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -78,21 +77,21 @@ def update_organization(id: str, body: dict, if_match: str | None = Header(None)
     )`}
         />
 
-        <h3 id="list-apis-page-sort-filter" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="list-apis-page-sort-filter" className="text-lg font-serif font-bold  pt-4 mb-2">
           4. List APIs: Page, Sort & Filter
         </h3>
-        <p>
+        <p className="text-base">
           Never dump an entire table. List endpoints must be robust with <strong>pagination</strong> (returning <code>{"{data, pagination}"}</code> with `page`, `limit`, `totalItems`, `totalPages`), <strong>sorting</strong> (with sane defaults like `createdAt` descending), and <strong>filtering</strong> via query parameters.
         </p>
 
-        <h3 id="versioning-and-error-contracts" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="versioning-and-error-contracts" className="text-lg font-serif font-bold  pt-4 mb-2">
           5. Versioning & Consistent Error Envelopes
         </h3>
-        <p>
+        <p className="text-base">
           Evolve APIs safely without breaking consumers by versioning via URL path (<code>/v1/</code> vs <code>/v2/</code>) on breaking changes. Wrap all failures in a consistent JSON error envelope carrying a machine-readable code, human message, field-level details, and a <code>requestId</code> for log tracing.
         </p>
 
-        <h3 id="rest-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="rest-cheat-sheet" className="text-lg font-serif font-bold  pt-4 mb-2">
           REST API Design Cheat-Sheet
         </h3>
         <div className="overflow-x-auto my-4">

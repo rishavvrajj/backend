@@ -5,17 +5,16 @@ export function Chapter22() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 22 / Production</span>
-        <h2 id="automated-testing" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="automated-testing" className="text-lg font-serif font-bold">
           Automated Testing: Test Pyramids, Testcontainers, Contract Testing & Fuzzing
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         Automated tests are the safety rails that empower engineers to refactor codebases fearlessly. Without comprehensive test suites, every code change risks introducing silent regression bugs in production. However, writing slow, brittle end-to-end test suites that flake randomly undermines team velocity.
       </p>
 
-      <p>
+      <p className="text-base">
         This chapter explores the principles of robust testing: the Test Pyramid, mocking vs real integration testing using <strong>Testcontainers</strong> (spinning up real PostgreSQL and Redis instances in Docker during tests), API contract testing (Pact), and property-based fuzzing.
       </p>
 
@@ -29,24 +28,24 @@ export function Chapter22() {
         </div>
       </div>
 
-      <h3 id="the-test-pyramid" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="the-test-pyramid" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. The Test Pyramid
       </h3>
-      <p>
+      <p className="text-base">
         The Test Pyramid dictates that your test suite should consist of many fast, cheap unit tests at the base, a robust layer of integration tests in the middle, and a small number of slow, comprehensive end-to-end (E2E) tests at the top. Inverting this pyramid into an “ice cream cone”—few unit tests and massive brittle E2E browser tests—leads to agonizingly slow CI pipelines and flaky test failures.
       </p>
 
-      <h3 id="testcontainers-real-dependencies-in-integration-tests" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="testcontainers-real-dependencies-in-integration-tests" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. Testcontainers: Real Dependencies in Integration Tests
       </h3>
-      <p>
+      <p className="text-base">
         Mocking databases with SQLite or mock interfaces often hides subtle SQL dialect differences, timezone bugs, and transaction isolation edge cases. <strong>Testcontainers</strong> is a library that allows programmatic provisioning of short-lived, throwaway Docker containers (PostgreSQL, Redis, Kafka) directly inside your test suite lifecycle, ensuring integration tests run against real production database engines.
       </p>
 
-      <h3 id="production-implementations-go-and-python" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="production-implementations-go-and-python" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Production Implementations: Python Pytest & Go Testing
       </h3>
-      <p>
+      <p className="text-base">
         Below are idiomatic test snippets using Pytest (Python) and Go testing.
       </p>
 
@@ -79,7 +78,7 @@ def test_create_user_invalid_age():
     assert response.status_code == 422`}
       />
 
-      <p className="mt-4">
+      <p className="mt-4 text-base">
         Go unit test with table-driven testing:
       </p>
 
@@ -112,28 +111,28 @@ func TestCalculateDiscount(t *testing.T) {
 }`}
       />
 
-      <h3 id="security-considerations" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="security-considerations" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. Security Considerations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Secret Isolation in Tests:</strong> Never hardcode production database credentials or API keys in test fixtures or mock configurations.</li>
       </ul>
 
-      <h3 id="performance-trade-offs" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="performance-trade-offs" className="text-lg font-serif font-bold  pt-4 mb-2">
         5. Performance Trade-offs
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Speed vs Fidelity:</strong> In-memory mock databases run instantly but miss DB-specific bugs. Testcontainers take seconds to spin up but guarantee 100% database fidelity.</li>
       </ul>
 
-      <h3 id="failure-modes-and-mitigation" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="failure-modes-and-mitigation" className="text-lg font-serif font-bold  pt-4 mb-2">
         6. Failure Modes & Mitigation
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
         <li><strong>Flaky Tests Due to Shared State:</strong> Tests that depend on global database rows or shared order can flake when run concurrently. <em>Mitigation:</em> Wrap each test case in an isolated database transaction that rolls back upon completion.</li>
       </ul>
 
-      <h3 id="practical-production-guidance" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="practical-production-guidance" className="text-lg font-serif font-bold  pt-4 mb-2">
         7. Practical Production Guidance
       </h3>
       <Callout type="tip" title="Testing Best Practices">
@@ -143,7 +142,7 @@ func TestCalculateDiscount(t *testing.T) {
         </ul>
       </Callout>
 
-      <h3 id="glossary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="glossary" className="text-lg font-serif font-bold  pt-4 mb-2">
         8. Glossary
       </h3>
       <dl className="space-y-2 text-sm">
@@ -157,7 +156,7 @@ func TestCalculateDiscount(t *testing.T) {
         </div>
       </dl>
 
-      <h3 id="review-questions" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="review-questions" className="text-lg font-serif font-bold  pt-4 mb-2">
         9. Review Questions
       </h3>
       <ol className="list-decimal pl-6 space-y-2 text-foreground/85 text-sm">
@@ -168,7 +167,7 @@ func TestCalculateDiscount(t *testing.T) {
         <li>What are the benefits of table-driven testing in Go?</li>
       </ol>
 
-      <h3 id="references" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="references" className="text-lg font-serif font-bold  pt-4 mb-2">
         10. References & Citations
       </h3>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85 text-sm">

@@ -5,17 +5,16 @@ export function Chapter19() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 19 / Resilience</span>
-        <h2 id="scaling-and-performance-part-2" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="scaling-and-performance-part-2" className="text-lg font-serif font-bold">
           Scaling & Performance (Part 2): Sharding, Read Replicas & CDN Offloading
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         When a single database server hits hardware ceilings—running out of CPU cores, memory bandwidth, or disk IOPS despite vertical scaling (scale-up)—the architecture must transition to horizontal scaling (scale-out). Distributing data and read traffic across multiple machines introduces profound distributed systems challenges: replication lag, distributed transactions, sharding key skew, and eventual consistency.
       </p>
 
-      <p>
+      <p className="text-base">
         This chapter examines how production systems scale their data tiers beyond single instances: master-replica replication topologies, hash-based vs range-based database sharding, consistent hashing rings, and edge CDN offloading.
       </p>
 
@@ -29,13 +28,13 @@ export function Chapter19() {
         </div>
       </div>
 
-      <h3 id="consistent-hashing-rings" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="consistent-hashing-rings" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Consistent Hashing Rings & Virtual Nodes
       </h3>
-      <p>
+      <p className="text-base">
         When adding or removing nodes in a sharded cache or database cluster using simple modulo hashing (`key % N`), almost every key maps to a new server, causing a complete cache stampede or mass migration.
       </p>
-      <p>
+      <p className="text-base">
         <strong>Consistent Hashing</strong> maps both servers and data keys onto an imaginary circular ring (0 to 2^32 - 1). A key is stored on the first server encountered when moving clockwise around the ring. To prevent uneven distribution, physical servers are represented as multiple <em>virtual nodes</em> distributed across the ring. When a server joins or leaves, only a fraction of keys (1/N) must be migrated.
       </p>
 

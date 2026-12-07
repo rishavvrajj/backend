@@ -6,12 +6,11 @@ export function Chapter6() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 06 / Architecture</span>
-          <h2 id="handlers-services-and-repositories" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="handlers-services-and-repositories" className="text-lg font-serif font-bold">
             Handlers, Services & Repositories: The Internal Server Lifecycle
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           A first-principles walkthrough of how a single HTTP request travels inside your server—through routing, the three architectural layers, the middleware onion chain, and the request context that ties it all together.
         </p>
 
@@ -24,31 +23,31 @@ export function Chapter6() {
           </div>
         </div>
 
-        <h3 id="client-and-server" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="client-and-server" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. Client & Server
         </h3>
-        <p>
+        <p className="text-base">
           Everything begins with a client sending an HTTP request and a server returning a response. While network transport was covered in Chapter 01, this chapter traces the precise sequence of events <em>inside</em> the server between arrival and response.
         </p>
 
-        <h3 id="entry-point-and-routing" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="entry-point-and-routing" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. Entry Point & Routing
         </h3>
-        <p>
+        <p className="text-base">
           The operating system forwards incoming packets to the port your server listens on (e.g. <code>:3000</code>). The routing algorithm inspects the method and path, mapping it to a predefined <strong>handler</strong> (or controller) function.
         </p>
 
-        <h3 id="why-three-layers" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="why-three-layers" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. Why Three Layers?
         </h3>
-        <p>
+        <p className="text-base">
           Separating concerns into handlers, services, and repositories prevents HTTP handling logic from bleeding into SQL queries and business rules, ensuring scalability, maintainability, and testability as the codebase grows.
         </p>
 
-        <h3 id="controller-layer" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="controller-layer" className="text-lg font-serif font-bold  pt-4 mb-2">
           4. The Controller / Handler Layer
         </h3>
-        <p>
+        <p className="text-base">
           The handler receives request and response objects from the runtime, executing a precise workflow: <strong>Data Extraction</strong> → <strong>Binding (Deserialization)</strong> → <strong>Validation</strong> → <strong>Transformation</strong> → <strong>Delegation</strong> (calling the service layer) → <strong>Sending the Response</strong>.
         </p>
 
@@ -72,43 +71,42 @@ def create_book_handler():
     return jsonify({"status": "received", "title": req.title}), 201`}
         />
 
-        <h3 id="service-layer" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="service-layer" className="text-lg font-serif font-bold  pt-4 mb-2">
           5. The Service Layer
         </h3>
-        <p>
+        <p className="text-base">
           <strong>The Golden Rule of Services:</strong> The service layer should know absolutely nothing about HTTP (no request/response objects, no status codes, no validation concerns). It executes pure business logic and orchestrates repository calls.
         </p>
 
-        <h3 id="repository-layer" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="repository-layer" className="text-lg font-serif font-bold  pt-4 mb-2">
           6. The Repository Layer
         </h3>
-        <p>
+        <p className="text-base">
           The repository layer has a single responsibility: talking to the database. It receives data from the service, constructs SQL queries, executes them, and returns raw results back up.
         </p>
 
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part II / Middlewares & Context</span>
-          <h2 id="middlewares-and-request-context" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="middlewares-and-request-context" className="text-lg font-serif font-bold">
             Middlewares, the Next() Function & Request Context
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Middlewares occupy the boundaries between execution contexts, executing common operations like CORS, authentication, logging, and rate-limiting before the request reaches the handler.
         </p>
 
-        <h3 id="the-next-function" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="the-next-function" className="text-lg font-serif font-bold  pt-4 mb-2">
           The next() Function & Short-Circuiting
         </h3>
-        <p>
+        <p className="text-base">
           Calling <code>next()</code> passes execution to the next middleware or handler in the chain. Omitting <code>next()</code> and returning a response immediately <strong>short-circuits</strong> the request (e.g., stopping unauthorized requests at the auth middleware).
         </p>
 
-        <h3 id="request-context" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="request-context" className="text-lg font-serif font-bold  pt-4 mb-2">
           Request Context
         </h3>
-        <p>
+        <p className="text-base">
           A per-request key-value store scoped to a single HTTP transaction. It allows upstream middlewares (like authentication) to securely stash verified data—such as <code>user_id</code> and <code>role</code>—so downstream handlers and services can read trusted identity without relying on client-supplied payloads.
         </p>
 
@@ -128,7 +126,7 @@ def request_id_middleware(next_handler):
     return wrapper`}
         />
 
-        <h3 id="architecture-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="architecture-cheat-sheet" className="text-lg font-serif font-bold  pt-4 mb-2">
           Architecture Cheat-Sheet
         </h3>
         <div className="overflow-x-auto my-4">

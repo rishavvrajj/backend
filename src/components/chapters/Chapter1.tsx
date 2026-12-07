@@ -7,12 +7,11 @@ export function Chapter1() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part I / Foundations</span>
-          <h2 id="core-principles-of-http" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="core-principles-of-http" className="text-md font-serif font-bold">
             Core Principles of HTTP
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           HTTP (HyperText Transfer Protocol) is an application-layer protocol: Layer 7 of the OSI model, for transmitting hypermedia and, just as importantly for us, for programmatic access to APIs and machine-to-machine communication. “Application layer” means it’s the topmost layer, the one that defines the meaning of a message (this is a <code>GET</code> for <code>/users/5</code>) rather than how bytes physically move across wires. As backend engineers we live almost entirely here; the layers below (TCP segments, IP packets, Ethernet frames) are abstracted away as “a reliable pipe.” Two ideas sit at HTTP’s heart.
         </p>
 
@@ -26,18 +25,15 @@ export function Chapter1() {
           </div>
         </div>
 
-        <h3 id="1-statelessness" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="1-statelessness" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. Statelessness
         </h3>
-        <p>
+        <p className="text-base">
           The server keeps no session memory between two requests. Every request is fully self-contained: it must carry everything the server needs to process it—auth tokens, cookies, the target resource, the method, any preferences. The moment the server finishes responding, it discards all knowledge of that request. A second request from the same client a millisecond later is treated as a brand-new, completely unrelated event. The protocol has amnesia by design.
         </p>
-        <p className="text-sm italic text-foreground/70 border-l-2 border-primary/40 pl-4 my-3">
-          Each request is like a letter that has to re-introduce who you are, every single time; the postal service never remembers your last envelope, so every letter must restate the sender, recipient, and return address.
-        </p>
 
-        <h4 className="text-lg font-serif font-bold text-foreground pt-2 mb-1">Why statelessness is a deliberate feature, not a limitation</h4>
-        <p>
+        <h4 className="text-lg font-serif font-bold  pt-2 mb-1">Why statelessness is a deliberate feature, not a limitation</h4>
+        <p className="text-base">
           It would seem simpler for a server to “remember” you. Statelessness is chosen precisely because forgetting buys three properties that matter enormously at scale:
         </p>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -46,21 +42,21 @@ export function Chapter1() {
           <li><strong>Crash resilience:</strong> if a node dies mid-flight, there is no in-memory session to reconstruct. The client simply retries, the load balancer sends it elsewhere, and nothing is lost. Stateful servers, by contrast, lose every active session when they crash.</li>
         </ul>
 
-        <h3 id="2-the-client-server-model" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="2-the-client-server-model" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. The Client-Server Model
         </h3>
-        <p>
+        <p className="text-base">
           Communication is always initiated by the client: a browser, a mobile app, or another backend service. The client decides what it wants, assembles a complete request (URL, method, headers, body), and sends it. The server is fundamentally passive: it hosts resources, listens, and only ever speaks in response to a request. It cannot, in classic HTTP, spontaneously push data to a client that hasn’t asked.
         </p>
 
-        <h4 className="text-lg font-serif font-bold text-foreground pt-2 mb-1">The transport beneath: why TCP</h4>
-        <p>
+        <h4 className="text-lg font-serif font-bold  pt-2 mb-1">The transport beneath: why TCP</h4>
+        <p className="text-base">
           HTTP doesn’t move bytes itself; it delegates that to a transport protocol. It has exactly one hard requirement of that transport: reliability. Messages must arrive intact and in order, or the transport must signal an error. TCP performs a 3-way handshake (<code>SYN</code> → <code>SYN-ACK</code> → <code>ACK</code>) before HTTP flows.
         </p>
 
         <HttpRequestDiagram />
 
-        <h3 id="three-properties-that-classify-every-method" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="three-properties-that-classify-every-method" className="text-lg font-serif font-bold  pt-4 mb-2">
           Three properties that classify every method
         </h3>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -72,12 +68,11 @@ export function Chapter1() {
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Evolution</span>
-          <h2 id="the-evolution-of-http" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="the-evolution-of-http" className="text-lg font-serif font-bold">
             The Evolution of HTTP
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Every HTTP version kept the same request/response semantics but reworked how the underlying connection is used, each chasing lower latency.
         </p>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -91,16 +86,15 @@ export function Chapter1() {
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Messages & Anatomy</span>
-          <h2 id="anatomy-of-messages--mime-types" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="anatomy-of-messages--mime-types" className="text-lg font-serif font-bold">
             Anatomy of Messages & MIME Types
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           All HTTP communication is two structured text messages (request and response) sharing one skeleton: a start line, headers, a single blank line, and an optional body. That blank line is the hard boundary where headers end and the body begins.
         </p>
 
-        <h3 id="mime-types" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="mime-types" className="text-lg font-serif font-bold  pt-4 mb-2">
           MIME Types & Content-Type Vocabulary
         </h3>
         <div className="overflow-x-auto my-4">
@@ -162,16 +156,15 @@ def create_note(note: Note, response: Response):
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Headers & Security</span>
-          <h2 id="why-headers-exist" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="why-headers-exist" className="text-lg font-serif font-bold">
             Why Headers Exist & Security Countermeasures
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Headers act like shipping labels on a parcel: metadata that intermediaries (proxies, CDNs, gateways) can read and act on without tearing open the payload. They provide <strong>extensibility</strong> and <strong>remote control</strong>.
         </p>
 
-        <h3 id="security-headers" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="security-headers" className="text-lg font-serif font-bold  pt-4 mb-2">
           Security Headers & The Attacks They Stop
         </h3>
         <div className="overflow-x-auto my-4">
@@ -223,12 +216,11 @@ app.add_middleware(SecurityHeaders)`}
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part II / Methods & Semantics</span>
-          <h2 id="http-methods-the-deep-dive" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="http-methods-the-deep-dive" className="text-lg font-serif font-bold">
             HTTP Methods & Idempotency in Practice
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Methods express semantic intent. RFC 9110 defines standard verbs categorized by <strong>Safe</strong>, <strong>Idempotent</strong>, and <strong>Cacheable</strong> properties.
         </p>
 
@@ -252,10 +244,10 @@ app.add_middleware(SecurityHeaders)`}
           </table>
         </div>
 
-        <h3 id="idempotency-keys" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="idempotency-keys" className="text-lg font-serif font-bold  pt-4 mb-2">
           Idempotency Keys for POST Operations
         </h3>
-        <p>
+        <p className="text-base">
           Because <code>POST</code> is non-idempotent, retrying a timed-out request risks duplicate charges or records. An <code>Idempotency-Key</code> header guarantees at-most-once execution.
         </p>
 
@@ -278,19 +270,18 @@ def create_payment(payload: dict, idempotency_key: str = Header(...)):
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part III / State, Identity & CORS</span>
-          <h2 id="cookies-sessions-and-authentication" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="cookies-sessions-and-authentication" className="text-lg font-serif font-bold">
             Cookies, Sessions, JWTs & CORS
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           To bridge stateless HTTP, we use stateful session cookies (guarded by <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite</code>) or stateless cryptographic JSON Web Tokens (JWTs).
         </p>
 
-        <h3 id="cors-preflight" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="cors-preflight" className="text-lg font-serif font-bold  pt-4 mb-2">
           CORS & Preflight Mechanics
         </h3>
-        <p>
+        <p className="text-base">
           Cross-Origin Resource Sharing is enforced by the browser to protect user sessions. Non-simple requests trigger an automatic <code>OPTIONS</code> preflight.
         </p>
 
@@ -312,12 +303,11 @@ app.add_middleware(
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part IV / Responses, Caching & Concurrency</span>
-          <h2 id="status-codes-caching-and-optimistic-locking" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="status-codes-caching-and-optimistic-locking" className="text-lg font-serif font-bold">
             Status Codes, Caching & Optimistic Locking
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Status codes provide standardized verdicts (2xx success, 3xx redirect, 4xx client error, 5xx server error). Caching operates via freshness (`Cache-Control: max-age`) and validation (`ETag` / `If-None-Match` → <code>304 Not Modified</code>). Optimistic locking prevents lost updates using <code>If-Match</code> headers (returning <code>412 Precondition Failed</code> on conflict).
         </p>
 
@@ -347,12 +337,11 @@ def update_doc(id: int, if_match: str = Header(default="")):
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part V & VI / Data Transfer, Security & Operations</span>
-          <h2 id="streaming-websockets-tls-and-cheat-sheet" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="streaming-websockets-tls-and-cheat-sheet" className="text-lg font-serif font-bold">
             Streaming, WebSockets, TLS & Debugging Cheat-Sheet
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           High-performance transfers utilize range requests (<code>206 Partial Content</code>), chunked transfers, Server-Sent Events (SSE), and WebSockets (via <code>101 Switching Protocols</code>). TLS encrypts traffic and defeats Man-in-the-Middle attacks.
         </p>
 
@@ -371,7 +360,7 @@ async def stream():
     return StreamingResponse(gen(), media_type="text/event-stream")`}
         />
 
-        <h3 id="debugging-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="debugging-cheat-sheet" className="text-lg font-serif font-bold  pt-4 mb-2">
           Debugging Cheat-Sheet
         </h3>
         <div className="overflow-x-auto my-4">

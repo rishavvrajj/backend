@@ -5,13 +5,12 @@ export function Chapter15() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 15 / Observability</span>
-        <h2 id="logging-and-observability" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="logging-and-observability" className="text-lg font-serif font-bold">
           Logging & Observability: The Three Pillars of Production Systems
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         A first-principles walkthrough of how to transform a black-box backend into a fully observable system. Covering the three pillars (Logs, Metrics, Traces), monitoring versus observability, structured JSON logging, Prometheus metric types, OpenTelemetry distributed tracing, the Grafana open-source stack, and designing actionable alerts around the Four Golden Signals.
       </p>
 
@@ -24,10 +23,10 @@ export function Chapter15() {
         </div>
       </div>
 
-      <h3 id="why-observability-matters" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="why-observability-matters" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Why Observability Matters & Monitoring vs. Observability
       </h3>
-      <p>
+      <p className="text-base">
         Monitoring tells you <em>that</em> something is wrong (e.g., CPU at 95%). Observability tells you <em>what</em> is wrong and <em>why</em> (e.g., CPU is 95% because function X is running an N+1 DB query). True observability correlates logs, metrics, and traces via shared request/trace IDs.
       </p>
 

@@ -6,12 +6,11 @@ export function Chapter4() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 04 / Foundations & Security</span>
-          <h2 id="authentication-and-authorization" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="authentication-and-authorization" className="text-lg font-serif font-bold">
             Authentication & Authorization: Who Are You & What Can You Do?
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           A first-principles walkthrough of the two ideas every backend touches every single day: authentication (who are you?) and authorization (what can you do?). From wax seals and shared secrets to sessions, JWTs, cookies, OAuth 2.0, OpenID Connect, and RBAC.
         </p>
 
@@ -23,17 +22,17 @@ export function Chapter4() {
           </div>
         </div>
 
-        <h3 id="two-sentence-summary" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="two-sentence-summary" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. The Two-Sentence Summary
         </h3>
-        <p>
+        <p className="text-base">
           Authentication establishes identity first (login, signup, credentials verification); authorization decides what that established identity is allowed to do second (roles, scopes, permissions). Identity precedes permission.
         </p>
 
-        <h3 id="history-of-authentication" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="history-of-authentication" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. A History of Authentication
         </h3>
-        <p>
+        <p className="text-base">
           Authentication evolved across eras:
         </p>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -46,7 +45,7 @@ export function Chapter4() {
           <li><strong>21st Century:</strong> Cloud architectures, OAuth, JWTs, and passwordless WebAuthn.</li>
         </ul>
 
-        <h3 id="three-core-components" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="three-core-components" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. The Three Core Components
         </h3>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -58,26 +57,25 @@ export function Chapter4() {
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part II / Building Blocks</span>
-          <h2 id="sessions-jwts-and-cookies" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="sessions-jwts-and-cookies" className="text-lg font-serif font-bold">
             Sessions, JWTs, Cookies & Secure Password Storage
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           HTTP is stateless by design. To maintain continuity, we use stateful server sessions (backed by Redis or DBs) or stateless cryptographically signed JSON Web Tokens. Passwords must never be stored in plaintext; instead, use memory-hard password-hashing functions like <strong>Argon2id</strong> with per-password salts and site-wide peppers.
         </p>
 
-        <h3 id="json-web-tokens" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="json-web-tokens" className="text-lg font-serif font-bold  pt-4 mb-2">
           JSON Web Tokens (JWT) Anatomy
         </h3>
-        <p>
+        <p className="text-base">
           A JWT consists of three Base64URL-encoded parts joined by dots: <code>header.payload.signature</code>. The signature guarantees tamper-resistance, while claims in the payload carry user identity and roles.
         </p>
 
-        <h3 id="cookies-and-csrf" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="cookies-and-csrf" className="text-lg font-serif font-bold  pt-4 mb-2">
           Cookies & CSRF Defense
         </h3>
-        <p>
+        <p className="text-base">
           Cookies provide automatic request attachment. To prevent Cross-Site Request Forgery (CSRF) and token theft, cookies must be configured with <code>HttpOnly</code>, <code>Secure</code>, and strict <code>SameSite</code> attributes.
         </p>
 
@@ -121,24 +119,22 @@ def login():
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part III & IV / OAuth, OIDC & API Keys</span>
-          <h2 id="oauth-oidc-and-api-keys" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="oauth-oidc-and-api-keys" className="text-lg font-serif font-bold">
             OAuth 2.0, OpenID Connect & Machine-to-Machine API Keys
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           API keys provide secure machine-to-machine authentication without UI login forms. For delegated third-party access, <strong>OAuth 2.0</strong> uses scoped bearer tokens (with PKCE for public clients), while <strong>OpenID Connect (OIDC)</strong> adds standardized identity tokens (JWTs) on top of OAuth to power "Sign in with..." flows.
         </p>
 
         <hr className="my-8 border-border" />
 
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Part V / Authorization & Hardening</span>
-          <h2 id="rbac-abac-and-hardening" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="rbac-abac-and-hardening" className="text-lg font-serif font-bold">
             RBAC, ABAC, Error Hygiene & Timing Attack Defenses
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           Authorization ensures authenticated identities only access permitted resources using models like Role-Based Access Control (RBAC) or Attribute-Based Access Control (ABAC). Security hardening requires generic authentication error messages (preventing user enumeration) and constant-time comparison with equalized response delays to defeat timing attacks.
         </p>
 
@@ -165,7 +161,7 @@ def dead_zone():
     return jsonify(notes=[])`}
         />
 
-        <h3 id="auth-debug-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="auth-debug-cheat-sheet" className="text-lg font-serif font-bold  pt-4 mb-2">
           Authentication & Authorization Cheat-Sheet
         </h3>
         <div className="overflow-x-auto my-4">

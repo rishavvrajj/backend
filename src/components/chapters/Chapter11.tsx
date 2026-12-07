@@ -5,13 +5,12 @@ export function Chapter11() {
   return (
     <>
       <div className="space-y-2 mb-6">
-        <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 11 / Search & Indexing</span>
-        <h2 id="full-text-search-elasticsearch" className="text-3xl font-serif font-bold text-foreground">
+        <h2 id="full-text-search-elasticsearch" className="text-lg font-serif font-bold">
           Full-Text Search & Elasticsearch: Inverted Indices, BM25 Scoring & Fuzzy Matching
         </h2>
       </div>
 
-      <p>
+      <p className="text-base">
         A first-principles walkthrough of why relational databases choke on text search (`ILIKE '%term%'`), how inverted indices invert document-to-word mappings, how BM25 relevance scoring works, and when to use Postgres Full-Text Search versus dedicated distributed search engines like Elasticsearch.
       </p>
 
@@ -23,17 +22,17 @@ export function Chapter11() {
         </div>
       </div>
 
-      <h3 id="origin-story-why-search-got-hard" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="origin-story-why-search-got-hard" className="text-lg font-serif font-bold  pt-4 mb-2">
         1. Why SQL `ILIKE '%term%'` Fails at Scale
       </h3>
-      <p>
+      <p className="text-base">
         Relational databases act like a librarian performing a sequential scan over every row when given a leading wildcard query. Because a B-tree index requires a sorted prefix, leading wildcards disable index usage entirely, causing latency to balloon from 50ms to 30 seconds as tables grow from thousands to millions of rows.
       </p>
 
-      <h3 id="the-inverted-index" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="the-inverted-index" className="text-lg font-serif font-bold  pt-4 mb-2">
         2. The Inverted Index & Text Analysis Pipeline
       </h3>
-      <p>
+      <p className="text-base">
         Instead of scanning documents, search engines build an <strong>inverted index</strong> mapping every term to the documents containing it (posting lists). Incoming text passes through an analysis pipeline:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -42,10 +41,10 @@ export function Chapter11() {
         <li><strong>Stemming / Lemmatisation:</strong> Reducing words to their root (e.g., "running" → "run").</li>
       </ul>
 
-      <h3 id="elasticsearch-architecture-and-mapping" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="elasticsearch-architecture-and-mapping" className="text-lg font-serif font-bold  pt-4 mb-2">
         3. Elasticsearch Architecture & Field Mappings
       </h3>
-      <p>
+      <p className="text-base">
         Built on Apache Lucene, Elasticsearch stores JSON documents and provides near real-time search. The mapping distinction is critical:
       </p>
       <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -74,10 +73,10 @@ def search_products(query_str: str):
     return [hit["_source"] for hit in response["hits"]["hits"]]`}
       />
 
-      <h3 id="bm25-relevance-scoring" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+      <h3 id="bm25-relevance-scoring" className="text-lg font-serif font-bold  pt-4 mb-2">
         4. BM25 Relevance Scoring & Fuzzy Matching
       </h3>
-      <p>
+      <p className="text-base">
         <strong>BM25 (Best Match 25)</strong> ranks documents using Term Frequency (TF), Inverse Document Frequency (IDF), document length normalisation, and field boosting. For typo tolerance, <strong>Fuzzy Search</strong> uses Levenshtein edit distance (`fuzziness: "AUTO"`) to match misspelled terms in milliseconds.
       </p>
 

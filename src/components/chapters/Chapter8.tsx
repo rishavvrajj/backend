@@ -6,12 +6,11 @@ export function Chapter8() {
     <>
       <>
         <div className="space-y-2 mb-6">
-          <span className="text-xs font-mono tracking-wider uppercase text-primary/80 font-semibold">Chapter 08 / Persistence</span>
-          <h2 id="databases-postgresql" className="text-3xl font-serif font-bold text-foreground">
+          <h2 id="databases-postgresql" className="text-lg font-serif font-bold">
             Databases & PostgreSQL: Disk Persistence, Modeling, Indexing & Transactions
           </h2>
         </div>
-        <p>
+        <p className="text-base">
           A first-principles walkthrough of the persistence layer every backend relies on. Why databases live on disk, relational schema modeling, constraints and referential integrity, joins and parameterization, B-tree indexes, ACID transactions, and production essentials like connection pooling and avoiding N+1 queries.
         </p>
 
@@ -23,21 +22,21 @@ export function Chapter8() {
           </div>
         </div>
 
-        <h3 id="why-databases-exist" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="why-databases-exist" className="text-lg font-serif font-bold  pt-4 mb-2">
           1. Why Databases Exist & Why Not Text Files
         </h3>
-        <p>
+        <p className="text-base">
           Databases persist information across sessions. Plain text files fail at scale due to slow parsing, lack of structure, and zero concurrency control (leading to lost-update race conditions). A DBMS provides structured organization, access methods, integrity, and concurrency safety.
         </p>
 
-        <h3 id="relational-vs-non-relational" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="relational-vs-non-relational" className="text-lg font-serif font-bold  pt-4 mb-2">
           2. Relational (SQL) vs. Non-Relational (NoSQL) & Why Postgres
         </h3>
-        <p>
+        <p className="text-base">
           Relational databases enforce strict schemas and data integrity via SQL. Postgres is the sensible default due to its open-source nature, SQL standard compliance, extensibility, and first-class `jsonb` support which handles schemaless document storage without needing a separate NoSQL store.
         </p>
 
-        <h3 id="data-types-and-modeling" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="data-types-and-modeling" className="text-lg font-serif font-bold  pt-4 mb-2">
           3. Data Types & Modeling Relationships
         </h3>
         <ul className="list-disc pl-6 space-y-2 text-foreground/85">
@@ -67,21 +66,21 @@ CREATE TABLE tasks (
 );`}
         />
 
-        <h3 id="querying-joins-and-indexes" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="querying-joins-and-indexes" className="text-lg font-serif font-bold  pt-4 mb-2">
           4. Querying, Joins & B-Tree Indexes
         </h3>
-        <p>
+        <p className="text-base">
           Always build queries starting from the <code>FROM</code> clause. Use <code>LEFT JOIN</code> to preserve parent rows even without matches, and <strong>always parameterize queries</strong> to prevent SQL injection. <strong>Indexes</strong> (backed internally by B-trees) replace slow sequential scans with direct disk jumps on columns used in <code>WHERE</code>, <code>JOIN</code>, and <code>ORDER BY</code> clauses.
         </p>
 
-        <h3 id="transactions-acid-and-production" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="transactions-acid-and-production" className="text-lg font-serif font-bold  pt-4 mb-2">
           5. Transactions (ACID) & Production Essentials
         </h3>
-        <p>
+        <p className="text-base">
           Transactions guarantee <strong>ACID</strong> (Atomicity, Consistency, Isolation, Durability) for multi-step operations like money transfers. In production, prevent the **N+1 query problem** by collapsing loops into single JOINs, use connection pools, verify index usage with <code>EXPLAIN ANALYZE</code>, and implement soft deletes (`deleted_at TIMESTAMPTZ`) where historical auditing is required.
         </p>
 
-        <h3 id="database-cheat-sheet" className="text-xl font-serif font-bold text-foreground pt-4 mb-2">
+        <h3 id="database-cheat-sheet" className="text-lg font-serif font-bold  pt-4 mb-2">
           Databases Cheat-Sheet
         </h3>
         <div className="overflow-x-auto my-4">
