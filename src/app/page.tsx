@@ -1,10 +1,24 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CHAPTERS, MODULES } from "@/lib/chapters";
 import { ArrowRight } from "lucide-react";
 
 export default function HomePage() {
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    const checkTheme = () => {
+      setIsDark(document.documentElement.classList.contains("dark"));
+    };
+    checkTheme();
+
+    const observer = new MutationObserver(checkTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <main>
@@ -21,20 +35,23 @@ export default function HomePage() {
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
-                <Link
-                  href="/chapters/01-http-and-cors"
-                  className="flex items-center gap-2 px-5 py-3 rounded-lg bg-primary hover:bg-primary-hover text-white font-medium text-sm transition-colors cursor-pointer shadow-xs"
-                >
-                  <span>Start with Chapter 01</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <div className="flex items-center gap-3 px-4 py-2.5 text-xs text-foreground/70 font-mono">
-                  <span>27 Chapters</span>
-                  <span>•</span>
-                  <span>4 Modules</span>
-                  <span>•</span>
-                  <span>Go & Python</span>
+                <div className="relative inline-flex">
+                  <img
+                    src={isDark ? "/click-me-dark.png" : "/click-me-light.png"}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute select-none top-5 -left-32 w-28 object-contain max-[360px]:hidden z-10"
+                  />
+                  <Link
+                    href="/chapters/01-http-and-cors"
+                    className="group/button relative isolate inline-flex shrink-0 items-center justify-center rounded-lg bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none bg-primary text-white hover:bg-primary-hover h-10 px-5 gap-2 cursor-pointer shadow-xs"
+                  >
+                    <span className="grid place-items-center gap-2">
+                      <span className="inline-flex items-center justify-center gap-2">
+                        <span>Start with Chapter 01: HTTP & CORS</span>
+                      </span>
+                    </span>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -77,7 +94,7 @@ export default function HomePage() {
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-3 flex-shrink-0 pt-1">
+                      <div className="flex items-center gap-3 shrink-0 pt-1">
                         <ArrowRight className="w-4 h-4 text-foreground/30 group-hover:text-primary transition-colors" />
                       </div>
                     </Link>

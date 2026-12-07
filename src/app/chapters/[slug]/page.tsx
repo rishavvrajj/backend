@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { TableOfContents } from "@/components/TableOfContents";
-import { ChapterBackButton } from "@/components/ChapterBackButton";
 import { ChapterRightButton } from "@/components/ChapterRightButton";
+import { ChapterStickyTitle } from "@/components/ChapterStickyTitle";
 import { CHAPTERS, getChapterBySlug, getAdjacentChapters } from "@/lib/chapters";
 import { ChapterBody } from "@/components/chapters/ChapterBody";
-import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Chapter1 } from "@/components/chapters/Chapter1";
 import { Chapter2 } from "@/components/chapters/Chapter2";
 import { Chapter3 } from "@/components/chapters/Chapter3";
@@ -113,17 +113,19 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
       <div className="mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Top-left back button */}
-          <div className="lg:col-start-1 lg:col-span-3 lg:sticky lg:top-8">
-            <ChapterBackButton />
+          {/* Left sticky column holding the chapter title */}
+          <div className="lg:col-start-1 lg:col-span-3 lg:sticky lg:top-8 hidden lg:block">
+            <ChapterStickyTitle title={chapter.title} />
           </div>
 
           {/* Central Article Column - Structured & Readable */}
           <main className="lg:col-start-4 lg:col-span-6 space-y-10">
             <div className="space-y-3 pb-8 border-b border-border/60">
 
-              <h1 className="text-2xl sm:text-3xl font-serif font-medium tracking-tight text-foreground">
-                {chapter.title}
+              <h1 id="main-chapter-title" className="text-2xl sm:text-3xl font-cursive font-medium tracking-tight text-primary">
+                <Link href="/" className="hover:opacity-80 transition-opacity">
+                  {chapter.title}
+                </Link>
               </h1>
 
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed font-light">
